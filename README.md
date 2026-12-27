@@ -4,9 +4,9 @@ The web app for the jewellery shop management system. It talks to the Spring Boo
 [`jewellery-shop-management-system`](https://github.com/satyamsingh1401/jewellery-shop-management-system).
 
 Built with React 19, TypeScript 7, Vite 8, Tailwind CSS 4, React Router, TanStack Query,
-React Hook Form + Zod, Recharts and three.js. The look follows a classic Indian jewellery
-showroom: cream, maroon and gold, a live gold-rate ticker, a 3D gold necklace on the dashboard
-and real jewellery photography.
+React Hook Form + Zod and Recharts. The look follows a classic Indian jewellery showroom:
+cream, maroon and gold, a live gold-rate ticker, a bridal portrait on the dashboard and real
+jewellery photography.
 
 ## What it covers
 
@@ -81,9 +81,9 @@ the backend stops.
 - **Theme.** Colours, fonts and gradients are Tailwind 4 `@theme` tokens at the top of
   `src/index.css`; shared component classes (`btn`, `panel`, `data-table`, …) are `@utility` rules
   in the same file.
-- **3D necklace.** `src/components/three/NecklaceScene.tsx` is lazy-loaded on the dashboard, so
-  three.js (~520 kB) only downloads there. Its look and motion are named constants at the top of
-  the file. It sizes to its container, pauses offscreen and calms down under reduced motion.
+- **Dashboard hero.** Velvet backdrop (`HeroBackdrop` in `DashboardPage.tsx`) with a bridal portrait
+  that fades in through a CSS mask, so it blends without a seam. The portrait slowly zooms
+  (`.hero-portrait` in `index.css`), and stops under reduced motion.
 - **Motion.** `src/components/motion.tsx` exports `Tilt` (3D tilt with a gold sheen) and `Reveal`.
   Everything respects `prefers-reduced-motion`.
 - **Photos** live in `public/images/` (Pexels License; sources in `public/images/CREDITS.md`).

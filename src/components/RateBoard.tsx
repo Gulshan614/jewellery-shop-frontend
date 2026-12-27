@@ -46,17 +46,24 @@ export function RateBoard({ embedded = false }: { embedded?: boolean }) {
           {latest ? `Per gram · last set ${dateTime(latest)}` : 'Per gram, in rupees'}
         </p>
       </div>
-      <ul className="grid grid-cols-2 gap-px bg-gold-light/10 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Embedded in the dashboard hero it shares the width with a portrait, so it wraps sooner. */}
+      <ul
+        className={`grid grid-cols-2 gap-px bg-gold-light/10 sm:grid-cols-3 ${embedded ? 'xl:grid-cols-5' : 'lg:grid-cols-5'}`}
+      >
         {PURITIES.map((p) => {
           const rate = byPurity.get(p)
           return (
-            <li key={p} className={`px-6 py-5 ${embedded ? 'bg-maroon-deep/40' : 'bg-maroon-deep/30'}`}>
-              <p className="flex items-center gap-2 text-sm text-white/75">
+            <li key={p} className={`py-5 ${embedded ? 'bg-maroon-deep/45 px-4 backdrop-blur-[2px] 2xl:px-5' : 'bg-maroon-deep/30 px-6'}`}>
+              <p className="flex items-center gap-2 whitespace-nowrap text-sm text-white/75">
                 <span className={`h-2.5 w-2.5 rounded-full ${METAL_DOT[PURITY_METAL[p]]}`} aria-hidden="true" />
                 {label(p)}
               </p>
               {rate ? (
-                <p className="mt-2 font-brand text-[1.7rem] font-semibold leading-none tracking-wide text-gold-light">
+                <p
+                  className={`mt-2 font-brand font-semibold leading-none tracking-wide text-gold-light ${
+                    embedded ? 'text-[1.7rem] xl:text-[1.45rem] 2xl:text-[1.7rem]' : 'text-[1.7rem]'
+                  }`}
+                >
                   <span className="mr-1 align-top text-base text-gold-light/80">₹</span>
                   {rupee.format(rate.ratePerGram)}
                 </p>

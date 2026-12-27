@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { ArrowUpRight, ClipboardList, Receipt, Tag, TrendingUp, Undo2, type LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useMemo, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { reportsApi } from '../api/admin'
 import { inventoryApi, productsApi } from '../api/catalog'
@@ -10,13 +10,10 @@ import { JewelBadge, Ornament } from '../components/Jewel'
 import { Tilt } from '../components/motion'
 import { RateBoard } from '../components/RateBoard'
 import { CategoryPhotoGrid, CollectionBanner } from '../components/Showcase'
-import { photoForCategory } from '../utils/photos'
+import { MODEL_GOLD_SAREE, photoForCategory } from '../utils/photos'
 import { EmptyState, ErrorState, Section, Spinner, StatusBadge } from '../components/ui'
 import { count, dateTime, money, todayIso } from '../utils/format'
 import { useActiveProducts, useCustomers } from '../utils/hooks'
-
-// three.js is large, so the necklace scene is split into its own chunk.
-const NecklaceScene = lazy(() => import('../components/three/NecklaceScene'))
 
 function greeting() {
   const h = new Date().getHours()
@@ -29,37 +26,46 @@ export function DashboardPage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-maroon-velvet px-6 pt-8 pb-6 text-white shadow-lift sm:px-10">
-        <HeroPattern />
-        <div className="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          <div className="py-2">
-            <p className="text-sm tracking-wide text-gold-light/90">{today}</p>
-            <h1 className="mt-1 font-display text-4xl font-semibold text-white sm:text-5xl">
-              {greeting()}, <span className="italic text-gold-light">{session?.name.split(' ')[0]}</span>
-            </h1>
-            <p className="mt-3 max-w-md text-white/75">
-              Here is how the counter looks today. Rates below are what every new order is priced at.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/orders/new" className="btn btn-gold px-6">
-                New order
-              </Link>
-              <Link to="/customers" className="btn border border-white/30 text-white hover:bg-white/10">
-                Find customer
-              </Link>
-            </div>
-          </div>
-          {/* 3D necklace: loaded on demand; the hero still looks complete without it. */}
-          <div className="relative -my-4 hidden h-72 sm:block lg:h-80">
-            <Suspense fallback={null}>
-              <NecklaceScene className="h-full w-full" />
-            </Suspense>
-            <p className="pointer-events-none absolute right-2 bottom-1 text-xs text-white/45">Move or tap to see it shine</p>
-          </div>
+      {/* Hero: greeting and today's rates on velvet, with a bridal portrait on the right. */}
+      <section className="relative isolate overflow-hidden rounded-3xl bg-maroon-deep text-white shadow-lift">
+        <HeroBackdrop />
+
+        {/* Portrait: fades into the velvet on its left edge, so there is no hard seam. */}
+        <div className="absolute inset-y-0 right-0 hidden w-[36%] mask-[linear-gradient(to_right,transparent_0%,black_38%)] lg:block">
+          <img
+            src={MODEL_GOLD_SAREE}
+            alt="Woman in a gold silk saree wearing traditional temple jewellery"
+            className="hero-portrait h-full w-full object-cover object-[50%_18%]"
+            loading="eager"
+            decoding="async"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-maroon-deep/60 to-transparent" />
         </div>
-        <div className="relative mt-8">
-          <RateBoard embedded />
+
+        <div className="pointer-events-none absolute inset-3 rounded-[1.25rem] border border-gold-light/25" aria-hidden="true" />
+
+        <div className="relative px-6 pt-9 pb-7 sm:px-10 lg:pr-[38%]">
+          <p className="flex items-center gap-3 text-sm tracking-wide text-gold-light/90">
+            <span className="h-px w-8 bg-gold-light/60" aria-hidden="true" />
+            {today}
+          </p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-white sm:text-5xl">
+            {greeting()}, <span className="italic text-gold-light">{session?.name.split(' ')[0]}</span>
+          </h1>
+          <p className="mt-3 max-w-md text-white/75">
+            Here is how the counter looks today. Rates below are what every new order is priced at.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/orders/new" className="btn btn-gold px-6">
+              New order
+            </Link>
+            <Link to="/customers" className="btn border border-white/30 text-white hover:bg-white/10">
+              Find customer
+            </Link>
+          </div>
+          <div className="mt-8">
+            <RateBoard embedded />
+          </div>
         </div>
       </section>
 
@@ -82,30 +88,31 @@ export function DashboardPage() {
   )
 }
 
-/** Faint gold rings and petals in the hero corner. Decorative only. */
-function HeroPattern() {
+/**
+ * Velvet backdrop for the hero: deep maroon gradient, a warm gold glow behind the greeting,
+ * fine fabric grain, a thin gold inner frame and a temple-arch outline. Decorative only.
+ */
+function HeroBackdrop() {
   return (
-    <svg
-      viewBox="0 0 400 400"
-      className="pointer-events-none absolute -top-24 -right-24 h-104 w-104 text-gold-light opacity-[0.12]"
-      fill="none"
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      {[180, 150, 120, 90, 60].map((r) => (
-        <circle key={r} cx="200" cy="200" r={r} strokeWidth="1" />
-      ))}
-      {Array.from({ length: 24 }, (_, i) => {
-        const a = (i / 24) * Math.PI * 2
-        return (
-          <path
-            key={i}
-            d={`M${200 + Math.cos(a) * 60} ${200 + Math.sin(a) * 60} Q ${200 + Math.cos(a + 0.2) * 130} ${200 + Math.sin(a + 0.2) * 130} ${200 + Math.cos(a) * 180} ${200 + Math.sin(a) * 180}`}
-            strokeWidth="0.8"
-          />
-        )
-      })}
-    </svg>
+    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_0%_0%,#9b3a3c_0%,#832729_35%,#5a1719_75%,#3d0f11_100%)]" />
+      <div className="absolute -top-32 -left-24 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(227,194,111,0.28)_0%,rgba(227,194,111,0)_65%)]" />
+      <div className="absolute -bottom-40 left-1/3 h-[24rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12)_0%,rgba(212,175,55,0)_70%)]" />
+      {/* Fabric grain */}
+      <svg className="absolute inset-0 h-full w-full opacity-[0.18] mix-blend-overlay">
+        <filter id="hero-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.75  0 0 0 0.9 0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#hero-grain)" />
+      </svg>
+      {/* Temple-arch outline, top left behind the greeting */}
+      <svg viewBox="0 0 200 240" className="absolute top-6 left-[44%] hidden h-60 w-48 text-gold-light opacity-[0.10] xl:block" fill="none" stroke="currentColor">
+        <path d="M20 240V110C20 60 60 22 100 8c40 14 80 52 80 102v130" strokeWidth="1.2" />
+        <path d="M36 240V114C36 72 68 40 100 28c32 12 64 44 64 86v126" strokeWidth="0.8" />
+        <path d="M100 8v-8M94 2h12" strokeWidth="1.2" />
+      </svg>
+    </div>
   )
 }
 
