@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { LayoutGrid, List } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
@@ -9,6 +9,7 @@ import { metalRatesApi, productsApi } from '../api/catalog'
 import { useAuth } from '../auth/AuthContext'
 import { AdminOnly } from '../auth/guards'
 import { JewelBadge } from '../components/Jewel'
+import { Tilt } from '../components/motion'
 import {
   ActiveBadge,
   ConfirmDialog,
@@ -35,6 +36,7 @@ import {
 } from '../types/enums'
 import { makingChargeText, moneyWhole, weight } from '../utils/format'
 import { applyServerErrors } from '../utils/forms'
+import { photoForCategory } from '../utils/photos'
 import { useAction } from '../utils/hooks'
 
 const purityFor = (metal: MetalType | '' | undefined) =>
@@ -181,7 +183,7 @@ export function ProductsPage() {
         ) : products.data && products.data.items.length > 0 ? (
           <>
             {view === 'grid' ? (
-              <ul className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              <ul className="stagger-items grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {products.data.items.map((p) => (
                   <ProductCard
                     key={p.id}
@@ -310,50 +312,88 @@ function ProductCard({
   onToggle: () => void
 }) {
   const price = estimate(p, rate)
+  const photo = photoForCategory(p.category)
   return (
-    <li
-      className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift ${
-        p.active ? '' : 'opacity-70'
-      }`}
-    >
-      <div className="relative flex h-40 items-center justify-center bg-gradient-to-br from-gold-wash via-paper to-maroon-wash">
-        <JewelBadge category={p.category} size="lg" />
-        <span className="absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-maroon ring-1 ring-gold/25">
-          {label(p.purity)}
-        </span>
-        {!p.active && (
-          <span className="absolute top-3 right-3 rounded-full bg-ink/75 px-2.5 py-0.5 text-xs text-white">Off sale</span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs tracking-wide text-ink-soft">
-          {p.category} · {p.sku}
-        </p>
-        <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-ink">{p.name}</h3>
-        <p className="mt-2 text-sm text-ink-soft">
-          Net {weight(p.netWeight)}
-          {p.stoneWeight > 0 && <> · stones {weight(p.stoneWeight)}</>}
-        </p>
-        <p className="pb-4 text-sm text-ink-soft">Making {makingChargeText(p.makingChargeType, p.makingChargeValue)}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
-          <div>
-            <p className="text-xs text-ink-soft">{price !== null ? 'About, before tax' : 'Price'}</p>
-            <p className="font-display text-2xl font-semibold text-maroon">
-              {price !== null ? moneyWhole(price) : <span className="text-base italic text-ink-soft">rate not set</span>}
-            </p>
-          </div>
-          {isAdmin && (
-            <div className="flex gap-1">
-              <button className="btn btn-ghost btn-sm" onClick={onEdit}>
-                Edit
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={onToggle}>
-                {p.active ? 'Off sale' : 'On sale'}
-              </button>
-            </div>
+    <li className="flex">
+      {/* Off-sale pieces stay flat: no tilt, no sheen. */}
+      <Tilt
+        disabled={!p.active}
+        className={`group/card flex w-full flex-col rounded-2xl border border-line bg-white shadow-card hover:shadow-float ${
+          p.active ? '' : 'opacity-70'
+        }`}
+      >
+        <div
+          className={`tilt-3d relative flex items-center justify-center rounded-t-[15px] bg-gradient-to-br from-gold-wash via-paper to-maroon-wash h-52`}
+        >
+          {photo ? (
+            <>
+              {/* Category photo; the clip lives on this inner layer so the card itself keeps its 3D. */}
+              <div className="absolute inset-0 overflow-hidden rounded-t-[15px]">
+                <img
+                  src={photo}
+                  alt={`${p.category} from the collection`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-maroon-deep/45 via-transparent to-transparent" />
+              </div>
+              <span className="tilt-pop absolute right-3 bottom-3" style={{ '--pop': '40px' } as CSSProperties}>
+                <JewelBadge category={p.category} size="sm" />
+              </span>
+            </>
+          ) : (
+            <>
+              {/* Soft shadow under the jewel; it spreads and fades as the jewel lifts. */}
+              <span
+                className="tilt-shadow absolute inset-x-0 bottom-5 mx-auto h-3 w-20 rounded-[50%] bg-maroon-deep/30 blur-md"
+                aria-hidden="true"
+              />
+              <span className="tilt-pop relative" style={{ '--pop': '44px' } as CSSProperties}>
+                <JewelBadge category={p.category} size="lg" />
+              </span>
+            </>
+          )}
+          <span
+            className="tilt-pop absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-maroon ring-1 ring-gold/25"
+            style={{ '--pop': '18px' } as CSSProperties}
+          >
+            {label(p.purity)}
+          </span>
+          {!p.active && (
+            <span className="absolute top-3 right-3 rounded-full bg-ink/75 px-2.5 py-0.5 text-xs text-white">Off sale</span>
           )}
         </div>
-      </div>
+        <div className="flex flex-1 flex-col p-5">
+          <p className="text-xs tracking-wide text-ink-soft">
+            {p.category} · {p.sku}
+          </p>
+          <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-ink">{p.name}</h3>
+          <p className="mt-2 text-sm text-ink-soft">
+            Net {weight(p.netWeight)}
+            {p.stoneWeight > 0 && <> · stones {weight(p.stoneWeight)}</>}
+          </p>
+          <p className="pb-4 text-sm text-ink-soft">Making {makingChargeText(p.makingChargeType, p.makingChargeValue)}</p>
+          <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
+            <div>
+              <p className="text-xs text-ink-soft">{price !== null ? 'About, before tax' : 'Price'}</p>
+              <p className="font-display text-2xl font-semibold text-maroon">
+                {price !== null ? moneyWhole(price) : <span className="text-base italic text-ink-soft">rate not set</span>}
+              </p>
+            </div>
+            {isAdmin && (
+              <div className="flex gap-1">
+                <button className="btn btn-ghost btn-sm" onClick={onEdit}>
+                  Edit
+                </button>
+                <button className="btn btn-ghost btn-sm" onClick={onToggle}>
+                  {p.active ? 'Off sale' : 'On sale'}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </Tilt>
     </li>
   )
 }

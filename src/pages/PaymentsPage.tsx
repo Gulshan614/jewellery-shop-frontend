@@ -91,7 +91,7 @@ export function PaymentsPage() {
                     <th />
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="stagger-rows">
                   {paged.items.map((p) => (
                     <tr key={p.id}>
                       <td className="whitespace-nowrap">

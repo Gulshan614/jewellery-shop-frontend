@@ -126,7 +126,7 @@ export function OrdersPage() {
                     <th className="num">Total</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="stagger-rows">
                   {orders.data.items.map((o) => {
                     const c = customers.byId.get(o.customerId)
                     return (

@@ -105,7 +105,7 @@ export function CustomersPage() {
                     <th>Status</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="stagger-rows">
                   {paged.items.map((c) => (
                     <tr key={c.id} data-clickable="true" onClick={() => navigate(`/customers/${c.id}`)}>
                       <td className="font-medium">{c.name}</td>

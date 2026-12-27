@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { errorMessage } from '../api/errors'
 import { label } from '../types/enums'
 
@@ -67,11 +67,29 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
 
 // ---------- States ----------
 
-export function Spinner({ label: text = 'Loading…' }: { label?: string }) {
+/** Loading state: a glinting gold star, a shimmering label and a few placeholder bars. */
+export function Spinner({ label: text = 'Loading…', lines = 3 }: { label?: string; lines?: number }) {
   return (
-    <div className="flex items-center gap-3 p-6 text-sm text-ink-soft" role="status">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
-      {text}
+    <div className="p-6" role="status">
+      <div className="flex items-center gap-3 text-sm">
+        <svg viewBox="0 0 16 16" className="h-4 w-4 animate-glint text-gold-bright" aria-hidden="true">
+          <path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor" />
+        </svg>
+        <span className="text-shimmer">{text}</span>
+      </div>
+      {lines > 0 && <Skeleton lines={lines} className="mt-4" />}
+    </div>
+  )
+}
+
+/** Placeholder bars with a soft gold shimmer, for content that is on its way. */
+export function Skeleton({ lines = 3, className = '' }: { lines?: number; className?: string }) {
+  const widths = ['w-11/12', 'w-8/12', 'w-10/12', 'w-7/12', 'w-9/12']
+  return (
+    <div className={`space-y-2.5 ${className}`} aria-hidden="true">
+      {Array.from({ length: lines }, (_, i) => (
+        <div key={i} className={`skeleton h-2.5 ${widths[i % widths.length]}`} style={{ animationDelay: `${i * 120}ms` }} />
+      ))}
     </div>
   )
 }
@@ -252,31 +270,76 @@ export function Modal({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const closing = useRef<Animation | null>(null)
+  // Keep the content mounted while the closing animation plays; cleared by the native close event.
+  const [shown, setShown] = useState(open)
+  if (open && !shown) setShown(true)
+  // Parents often clear the data a dialog shows in the same click that closes it, so the
+  // exit animation replays the last content seen while open.
+  const [kept, setKept] = useState({ title, children })
+  if (open && (kept.title !== title || kept.children !== children)) setKept({ title, children })
+  const view = open ? { title, children } : kept
+
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (open && !d.open) d.showModal()
-    if (!open && d.open) d.close()
+    if (open) {
+      // Re-opened mid-close: stop the exit and stay open.
+      if (closing.current) {
+        closing.current.cancel()
+        closing.current = null
+        delete d.dataset.closing
+      }
+      if (!d.open) d.showModal()
+      return
+    }
+    if (!d.open || closing.current) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced || typeof d.animate !== 'function') {
+      d.close()
+      return
+    }
+    d.dataset.closing = ''
+    const a = d.animate(
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateY(6px) scale(0.97)' },
+      ],
+      { duration: 170, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+    )
+    closing.current = a
+    a.onfinish = () => {
+      closing.current = null
+      delete d.dataset.closing
+      d.close()
+      a.cancel() // drop the held end frame so the next open starts clean
+    }
   }, [open])
+
+  useEffect(() => () => closing.current?.cancel(), [])
+
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        setShown(false)
+        if (open) onClose()
+      }}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-white p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-sm`}
+      className={`modal m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-white p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-sm`}
     >
-      {open && (
+      {(open || shown) && (
         <div>
           <div className="flex items-center justify-between border-b border-line bg-gradient-to-r from-gold-wash/70 to-white px-6 py-4">
-            <h2 className="text-2xl text-maroon">{title}</h2>
+            <h2 className="text-2xl text-maroon">{view.title}</h2>
             <button className="btn-ghost btn rounded-md text-lg leading-none" onClick={onClose} aria-label="Close">
               ×
             </button>
           </div>
-          <div className="max-h-[75vh] overflow-y-auto px-6 py-5">{children}</div>
+          <div className="max-h-[75vh] overflow-y-auto px-6 py-5">{view.children}</div>
         </div>
       )}
     </dialog>

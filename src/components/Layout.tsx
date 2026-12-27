@@ -18,7 +18,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { metalRatesApi } from '../api/catalog'
 import { API_BASE_URL } from '../api/client'
@@ -101,51 +101,7 @@ export function Layout() {
     .join('')
     .toUpperCase()
 
-  const nav = (
-    <nav className="flex flex-col gap-6 px-4 py-6" aria-label="Main">
-      {NAV.map((g) => {
-        const items = g.items.filter((i) => !i.adminOnly || isAdmin)
-        if (items.length === 0) return null
-        return (
-          <div key={g.group}>
-            <p className="px-3 pb-2 font-display text-base italic text-gold">{g.group}</p>
-            <ul className="flex flex-col gap-1">
-              {items.map((i) => (
-                <li key={i.to}>
-                  <NavLink
-                    to={i.to}
-                    end={i.to === '/'}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors ${
-                        isActive
-                          ? 'bg-maroon text-white shadow-[0_6px_14px_-8px_rgba(131,39,41,0.8)]'
-                          : 'text-ink/80 hover:bg-maroon-wash hover:text-maroon'
-                      }`
-                    }
-                  >
-                    <i.icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} />
-                    {i.text}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      })}
-      <div className="mx-3 rounded-2xl border border-gold/25 bg-gold-wash/60 p-4">
-        <p className="font-display text-base font-semibold text-maroon">Online payment desk</p>
-        <p className="mt-1 text-xs text-ink-soft">For UPI checkout, when the gateway is switched on.</p>
-        <a
-          href={`${API_BASE_URL}/gateway.html`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-maroon underline-offset-4 hover:underline"
-        >
-          <ScrollText className="h-3.5 w-3.5" /> Open desk
-        </a>
-      </div>
-    </nav>
-  )
+  const nav = <SideNav isAdmin={isAdmin} />
 
   return (
     <div className="min-h-screen">
@@ -153,15 +109,17 @@ export function Layout() {
       <header className="sticky top-0 z-30 bg-maroon-velvet text-white shadow-[0_8px_24px_-16px_rgba(90,23,25,0.9)]">
         <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
           <button
-            className="rounded-full p-2 text-white/85 hover:bg-white/10 lg:hidden"
+            className="rounded-full p-2 text-white/85 transition-colors hover:bg-white/10 lg:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <NavLink to="/" className="flex shrink-0 items-center gap-2.5">
-            <BrandMark />
+          <NavLink to="/" className="group flex shrink-0 items-center gap-2.5">
+            <span className="transition-transform duration-500 ease-silk group-hover:rotate-[8deg] group-hover:scale-105">
+              <BrandMark />
+            </span>
             <span className="font-brand text-lg font-semibold tracking-[0.12em] text-white">Jewellery Shop</span>
           </NavLink>
           <div className="mx-4 hidden h-7 w-px bg-white/15 md:block" />
@@ -178,7 +136,7 @@ export function Layout() {
             </span>
             <button
               onClick={() => logout()}
-              className="rounded-full p-2 text-white/75 hover:bg-white/10 hover:text-white"
+              className="rounded-full p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
               aria-label="Sign out"
               title="Sign out"
             >
@@ -197,7 +155,7 @@ export function Layout() {
 
         {/* Mobile drawer */}
         {open && (
-          <div className="fixed inset-x-0 top-[67px] bottom-0 z-20 overflow-y-auto bg-paper lg:hidden">
+          <div className="fixed inset-x-0 top-[67px] bottom-0 z-20 animate-fade-in overflow-y-auto bg-paper lg:hidden">
             <div className="border-b border-line px-6 py-3 md:hidden">
               <RateTickerLight />
             </div>
@@ -206,12 +164,131 @@ export function Layout() {
         )}
 
         <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-10">
-          <div className="mx-auto max-w-7xl">
+          <PageTransition pathname={location.pathname}>
             <Outlet />
-          </div>
+          </PageTransition>
         </main>
       </div>
     </div>
+  )
+}
+
+/**
+ * Plays one entrance (fade, slight rise, blur clearing) each time the route changes. It animates
+ * with the Web Animations API instead of re-keying, so pages are not remounted, and leaves no
+ * transform or filter behind once finished (those would trap fixed-position children).
+ */
+function PageTransition({ pathname, children }: { pathname: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof el.animate !== 'function') return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const a = el.animate(
+      [
+        { opacity: 0, transform: 'translateY(10px)', filter: 'blur(3px)' },
+        { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
+      ],
+      { duration: 420, easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)' },
+    )
+    return () => a.cancel()
+  }, [pathname])
+  return (
+    <div ref={ref} className="mx-auto max-w-7xl">
+      {children}
+    </div>
+  )
+}
+
+/** Sidebar links with a single maroon pill that glides to whichever link is active. */
+function SideNav({ isAdmin }: { isAdmin: boolean }) {
+  const navRef = useRef<HTMLElement>(null)
+  const pillRef = useRef<HTMLSpanElement>(null)
+  const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const pill = pillRef.current
+    if (!nav || !pill) return
+    const place = () => {
+      const a = nav.querySelector<HTMLElement>('a[aria-current="page"]')
+      if (!a) {
+        pill.style.opacity = '0'
+        delete nav.dataset.pill
+        return
+      }
+      // offsetTop/Left are relative to the nav (the nearest positioned ancestor).
+      pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`
+      pill.style.width = `${a.offsetWidth}px`
+      pill.style.height = `${a.offsetHeight}px`
+      pill.style.opacity = '1'
+      nav.dataset.pill = ''
+    }
+    place()
+    // Turn transitions on only after the first placement, so the pill does not fly in from 0,0.
+    const raf = requestAnimationFrame(() => {
+      pill.dataset.ready = ''
+    })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null
+    ro?.observe(nav)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro?.disconnect()
+    }
+  }, [pathname, isAdmin])
+
+  return (
+    <nav ref={navRef} className="side-nav relative flex flex-col gap-6 px-4 py-6" aria-label="Main">
+      <span
+        ref={pillRef}
+        className="nav-pill pointer-events-none absolute top-0 left-0 rounded-full bg-maroon shadow-[0_6px_14px_-8px_rgba(131,39,41,0.8)]"
+        aria-hidden="true"
+      />
+      {NAV.map((g) => {
+        const items = g.items.filter((i) => !i.adminOnly || isAdmin)
+        if (items.length === 0) return null
+        return (
+          <div key={g.group}>
+            <p className="px-3 pb-2 font-display text-base italic text-gold">{g.group}</p>
+            <ul className="flex flex-col gap-1">
+              {items.map((i) => (
+                <li key={i.to}>
+                  <NavLink
+                    to={i.to}
+                    end={i.to === '/'}
+                    className={({ isActive }) =>
+                      `group relative flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors duration-300 ${
+                        isActive
+                          ? 'bg-maroon text-white shadow-[0_6px_14px_-8px_rgba(131,39,41,0.8)]'
+                          : 'text-ink/80 hover:bg-maroon-wash hover:text-maroon'
+                      }`
+                    }
+                  >
+                    <i.icon
+                      className="h-[18px] w-[18px] shrink-0 transition-transform duration-300 ease-silk group-hover:translate-x-0.5 group-hover:-rotate-6 group-aria-[current=page]:text-gold-light"
+                      strokeWidth={1.6}
+                    />
+                    <span className="transition-transform duration-300 ease-silk group-hover:translate-x-0.5">{i.text}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+      <div className="relative mx-3 rounded-2xl border border-gold/25 bg-gold-wash/60 p-4">
+        <p className="font-display text-base font-semibold text-maroon">Online payment desk</p>
+        <p className="mt-1 text-xs text-ink-soft">For UPI checkout, when the gateway is switched on.</p>
+        <a
+          href={`${API_BASE_URL}/gateway.html`}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-maroon underline-offset-4 hover:underline"
+        >
+          <ScrollText className="h-3.5 w-3.5" /> Open desk
+        </a>
+      </div>
+    </nav>
   )
 }
 

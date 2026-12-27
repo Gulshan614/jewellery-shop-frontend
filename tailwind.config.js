@@ -29,6 +29,42 @@ export default {
       boxShadow: {
         card: '0 1px 2px rgba(90,23,25,0.04), 0 8px 24px -12px rgba(90,23,25,0.12)',
         lift: '0 2px 4px rgba(90,23,25,0.06), 0 18px 40px -16px rgba(90,23,25,0.28)',
+        float: '0 4px 10px -2px rgba(90,23,25,0.10), 0 26px 50px -18px rgba(90,23,25,0.38)',
+      },
+      // Motion. Everything is short and eased out; index.css turns it all off for reduced motion.
+      transitionTimingFunction: {
+        silk: 'cubic-bezier(0.22, 0.8, 0.24, 1)',
+      },
+      keyframes: {
+        'fade-rise': {
+          from: { opacity: '0', transform: 'translateY(10px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'scale-in': {
+          from: { opacity: '0', transform: 'translateY(6px) scale(0.96)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        shimmer: {
+          from: { backgroundPosition: '200% 0' },
+          to: { backgroundPosition: '-200% 0' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-6px)' },
+        },
+        glint: {
+          '0%, 100%': { opacity: '0.35', transform: 'scale(0.8) rotate(0deg)' },
+          '50%': { opacity: '1', transform: 'scale(1) rotate(45deg)' },
+        },
+      },
+      animation: {
+        'fade-rise': 'fade-rise 320ms cubic-bezier(0.22, 0.8, 0.24, 1) both',
+        'fade-in': 'fade-in 240ms ease-out both',
+        'scale-in': 'scale-in 240ms cubic-bezier(0.22, 0.8, 0.24, 1) both',
+        shimmer: 'shimmer 1.8s linear infinite',
+        float: 'float 5s ease-in-out infinite',
+        glint: 'glint 1.4s ease-in-out infinite',
       },
     },
   },

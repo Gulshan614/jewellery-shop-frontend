@@ -158,7 +158,7 @@ function StockTable({ rows }: { rows: Row[] }) {
               <th />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="stagger-rows">
             {rows.map((r) => {
               const id = r.product?.id ?? r.productId!
               const inv = r.inventory

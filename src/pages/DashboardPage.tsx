@@ -1,16 +1,22 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { ArrowUpRight, ClipboardList, Receipt, Tag, TrendingUp, Undo2, type LucideIcon } from 'lucide-react'
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { reportsApi } from '../api/admin'
 import { inventoryApi, productsApi } from '../api/catalog'
 import { ordersApi, paymentsApi } from '../api/sales'
 import { useAuth } from '../auth/AuthContext'
 import { JewelBadge, Ornament } from '../components/Jewel'
+import { Tilt } from '../components/motion'
 import { RateBoard } from '../components/RateBoard'
+import { CategoryPhotoGrid, CollectionBanner } from '../components/Showcase'
+import { photoForCategory } from '../utils/photos'
 import { EmptyState, ErrorState, Section, Spinner, StatusBadge } from '../components/ui'
 import { count, dateTime, money, todayIso } from '../utils/format'
 import { useActiveProducts, useCustomers } from '../utils/hooks'
+
+// three.js is large, so the necklace scene is split into its own chunk.
+const NecklaceScene = lazy(() => import('../components/three/NecklaceScene'))
 
 function greeting() {
   const h = new Date().getHours()
@@ -26,21 +32,30 @@ export function DashboardPage() {
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-maroon-velvet px-6 pt-8 pb-6 text-white shadow-lift sm:px-10">
         <HeroPattern />
-        <div className="relative flex flex-wrap items-end justify-between gap-6">
-          <div>
+        <div className="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+          <div className="py-2">
             <p className="text-sm tracking-wide text-gold-light/90">{today}</p>
             <h1 className="mt-1 font-display text-4xl font-semibold text-white sm:text-5xl">
               {greeting()}, <span className="italic text-gold-light">{session?.name.split(' ')[0]}</span>
             </h1>
-            <p className="mt-2 max-w-md text-white/70">Here is how the counter looks today.</p>
+            <p className="mt-3 max-w-md text-white/75">
+              Here is how the counter looks today. Rates below are what every new order is priced at.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/orders/new" className="btn btn-gold px-6">
+                New order
+              </Link>
+              <Link to="/customers" className="btn border border-white/30 text-white hover:bg-white/10">
+                Find customer
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/customers" className="btn border border-white/30 text-white hover:bg-white/10">
-              Find customer
-            </Link>
-            <Link to="/orders/new" className="btn btn-gold px-6">
-              New order
-            </Link>
+          {/* 3D necklace: loaded on demand; the hero still looks complete without it. */}
+          <div className="relative -my-4 hidden h-72 sm:block lg:h-80">
+            <Suspense fallback={null}>
+              <NecklaceScene className="h-full w-full" />
+            </Suspense>
+            <p className="pointer-events-none absolute right-2 bottom-1 text-xs text-white/45">Move or tap to see it shine</p>
           </div>
         </div>
         <div className="relative mt-8">
@@ -51,6 +66,10 @@ export function DashboardPage() {
       {isAdmin && <TodaySales />}
 
       <Collection />
+
+      <div className="mt-10">
+        <CollectionBanner />
+      </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <RecentOrders />
@@ -104,9 +123,10 @@ function StatCard({
   featured?: boolean
 }) {
   return (
-    <div className="panel flex items-start gap-4 p-5">
+    <Tilt max={7} className="panel flex items-start gap-4 p-5">
       <span
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+        style={{ '--pop': '26px' } as CSSProperties}
+        className={`tilt-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
           featured ? 'bg-gold-sheen text-maroon-deep' : 'bg-gold-wash text-gold ring-1 ring-gold/25'
         }`}
       >
@@ -119,7 +139,7 @@ function StatCard({
         </p>
         {hint && <p className="text-xs text-ink-soft">{hint}</p>}
       </div>
-    </div>
+    </Tilt>
   )
 }
 
@@ -128,7 +148,7 @@ function TodaySales() {
   if (q.isLoading || q.error || !q.data) return null
   const s = q.data.summary
   return (
-    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="stagger-items mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard icon={TrendingUp} label="Sales today" value={money(s.netAmount)} hint="After refunds" featured />
       <StatCard
         icon={ClipboardList}
@@ -153,9 +173,10 @@ function Collection() {
   const categories = useMemo(() => {
     const m = new Map<string, number>()
     for (const p of products.data ?? []) m.set(p.category, (m.get(p.category) ?? 0) + 1)
+    // Categories that have a photo lead the row; then the ones with the most designs.
     return Array.from(m.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => Number(!!photoForCategory(b.name)) - Number(!!photoForCategory(a.name)) || b.count - a.count)
   }, [products.data])
 
   if (products.isLoading || categories.length === 0) return null
@@ -166,26 +187,9 @@ function Collection() {
         <p className="mt-1 text-sm text-ink-soft">Pieces on sale right now, by category</p>
         <Ornament className="mx-auto mt-3 max-w-xs" />
       </div>
-      <ul className="mx-auto mt-7 grid max-w-5xl grid-cols-2 justify-items-center gap-6 sm:grid-cols-4 lg:grid-cols-8">
-        {categories.map(([category, n]) => (
-          <li key={category}>
-            <Link
-              to={`/products?category=${encodeURIComponent(category)}`}
-              className="group flex w-28 flex-col items-center text-center"
-            >
-              <span className="rounded-full p-1 ring-1 ring-gold/30 transition group-hover:ring-2 group-hover:ring-gold-bright">
-                <JewelBadge category={category} size="lg" />
-              </span>
-              <span className="mt-3 font-display text-lg font-semibold leading-tight text-ink group-hover:text-maroon">
-                {category}
-              </span>
-              <span className="text-xs text-ink-soft">
-                {n} design{n > 1 ? 's' : ''}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-7">
+        <CategoryPhotoGrid categories={categories} />
+      </div>
     </section>
   )
 }
