@@ -1,0 +1,81 @@
+# Jewellery Shop — frontend
+
+The web app for the jewellery shop management system. It talks to the Spring Boot backend in
+[`jewellery-shop-management-system`](../jewellery-shop-management-system).
+
+Built with React 19, TypeScript, Vite 6, React Router, TanStack Query, React Hook Form + Zod,
+Tailwind CSS 3 and Recharts.
+
+## What it covers
+
+| Area | Pages |
+| --- | --- |
+| Counter | Today (rate board, latest orders, payments to confirm, low stock), Orders, New order, Order detail, Invoice, Customers, Payments |
+| Stock | Metal rates (rate board, history, metal value calculator), Products, Inventory (stock in, adjust, reorder level, movement history) |
+| Tools | Bill calculator |
+| Shop admin (ADMIN only) | Sales reports (charts + tables), Staff, Notifications, Audit log |
+
+Sales staff do not see admin-only pages or buttons. The backend still checks every request, so
+anything a staff member cannot do gets a 403 even if it is called directly.
+
+The online UPI payment desk and the personal-UPI QR page stay as the backend's own static pages
+(`/gateway.html`, `/personal-upi.html`). They are switched off unless the backend enables them.
+
+## Run it locally
+
+You need Node.js 20 or later.
+
+```sh
+npm install
+npm run dev            # http://localhost:5173
+```
+
+The dev server forwards `/api` to the backend at `http://localhost:8080`, so you do not need any
+CORS setup while developing. To point it at another backend, copy `.env.example` to `.env` and
+set `VITE_DEV_BACKEND_URL`.
+
+Start the backend first. With no MySQL or Kafka, the quickest way is the in-memory test profile
+(Java 21):
+
+```sh
+cd ../jewellery-shop-management-system
+./mvnw spring-boot:test-run -Dspring-boot.run.profiles=test
+```
+
+Then sign in as `admin@test.local` / `test-admin-pass`. That database is empty and is wiped when
+the backend stops.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Type-checks and builds to `dist/` |
+| `npm run preview` | Serves the built `dist/` locally |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript only |
+
+## Deploying
+
+1. Set `VITE_API_BASE_URL` to the backend's public URL, for example
+   `https://jewellery-api.example.com`, then run `npm run build`.
+2. Host `dist/` on any static host. Send unknown paths to `index.html` so links like
+   `/orders/12` work after a refresh.
+3. Add the frontend's URL to the backend's `CORS_ALLOWED_ORIGINS` environment variable.
+
+## Notes for developers
+
+- **Sign-in.** The token from `POST /api/auth/login` is kept in `sessionStorage`, so a refresh
+  keeps you signed in but closing the tab signs you out. The app signs out by itself when the
+  token expires or the backend answers 401.
+- **Errors.** Backend `fieldErrors` show on the matching form fields; the message is shown as a
+  toast (`src/utils/forms.ts`, `src/api/errors.ts`).
+- **Paging.** The backend returns three page shapes; `src/utils/page.ts` turns them into one.
+  Customers, notifications and payments come back as full lists and are filtered in the browser.
+- **Enums** in `src/types/enums.ts` must match the backend's Java enums, including the order
+  status moves in `ORDER_STATUS_NEXT`.
+- **Invoice printing** fetches the backend's HTML invoice with the auth header and opens it in a
+  new tab, where the browser's print dialog saves it as PDF.
+- **No native binaries.** `package.json` swaps `esbuild` and `rollup` for their WebAssembly builds
+  (`overrides`), and Tailwind 3 runs as plain PostCSS. This keeps the build working on locked-down
+  machines that block native Node modules. It also works the same everywhere else.
