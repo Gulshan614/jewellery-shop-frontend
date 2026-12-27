@@ -7,7 +7,6 @@
 export const BRIDE_PORTRAIT = '/images/bride-portrait.jpg'
 export const MODEL_TEAL_SAREE = '/images/model-teal-saree.jpg'
 export const MODEL_GOLD_SAREE = '/images/model-gold-saree.jpg'
-export const MODEL_TEMPLE_BRIDE = '/images/model-temple-bride.jpg'
 
 export const PRODUCT_PHOTOS = {
   necklace: '/images/necklace-set.jpg',

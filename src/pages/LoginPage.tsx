@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Coins, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react'
+import { Coins, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,11 +7,11 @@ import { z } from 'zod'
 import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMark } from '../components/Jewel'
-import { MODEL_TEMPLE_BRIDE } from '../utils/photos'
+import { MODEL_TEAL_SAREE } from '../utils/photos'
 
-const LOGIN_PORTRAIT = MODEL_TEMPLE_BRIDE
-const LOGIN_PORTRAIT_ALT = 'Indian bride in a silk saree wearing a gold temple maang tikka, pearl jhumkas and layered antique-gold necklaces'
-const LOGIN_PORTRAIT_FOCUS = '50% 22%'
+const LOGIN_PORTRAIT = MODEL_TEAL_SAREE
+const LOGIN_PORTRAIT_ALT = 'Smiling woman in a teal silk saree wearing layered gold haars, a red and gold choker and a traditional nath'
+const LOGIN_PORTRAIT_FOCUS = '38% 30%'
 
 const schema = z.object({
   email: z.email('Enter a valid email address').max(150),
@@ -22,11 +22,12 @@ type FormValues = z.infer<typeof schema>
 // Slow Ken Burns drift on the hero photo; switched off for reduced motion.
 const KEN_BURNS_CSS = `
 @keyframes login-kenburns {
-  from { transform: scale(1.02) translate3d(0, 0, 0); }
-  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+  from { transform: scale(1.26) translate3d(0, 0, 0); }
+  to { transform: scale(1.32) translate3d(-0.5%, 0, 0); }
 }
+/* Scaled from the left so the dupatta and marigolds at the photo's top-right stay out of frame. */
 .login-kenburns {
-  transform-origin: 55% 40%;
+  transform-origin: 18% 55%;
   animation: login-kenburns 28s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -95,18 +96,11 @@ export function LoginPage() {
               className="login-kenburns absolute inset-0 h-full w-full object-cover"
               style={{ objectPosition: LOGIN_PORTRAIT_FOCUS }}
             />
-            <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-onyx/55 to-transparent" aria-hidden="true" />
-            <p className="absolute top-6 right-7 hidden font-brand text-xs sm:block font-medium tracking-[0.32em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] lg:top-8 lg:right-9">
-              JEWELLERY SHOP
-            </p>
           </div>
           {/* Caption sits under the photo, never on it. */}
-          <div className="mt-3 hidden items-center justify-between gap-4 px-2 sm:flex">
-            <p className="flex items-center gap-2 font-brand text-[10px] tracking-[0.3em] text-gold">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> THE TEMPLE COLLECTION
-            </p>
-            <p className="truncate font-display text-[15px] italic text-ink-soft">Antique gold, pearls and kemp stones, set by hand</p>
-          </div>
+          <p className="mt-3 hidden truncate px-2 text-right font-display text-[15px] italic text-ink-soft sm:block">
+            The festive edit: layered gold haars, a ruby choker and the traditional nath
+          </p>
         </div>
 
         <div className="login-form-in flex flex-col items-center justify-center px-5 pt-4 pb-8 sm:px-10 lg:py-10">
@@ -121,16 +115,8 @@ export function LoginPage() {
             className="relative mt-5 w-full max-w-sm rounded-tr-[4rem] rounded-bl-[4rem] rounded-tl-lg rounded-br-lg border border-maroon/35 bg-white/70 px-7 pt-9 pb-8 sm:px-9 lg:[@media(max-height:700px)]:pt-7 lg:[@media(max-height:700px)]:pb-6"
             noValidate
           >
-            {/* Gold corner details */}
-            <span className="pointer-events-none absolute top-3 left-3 h-5 w-5 border-t border-l border-gold/60" aria-hidden="true" />
-            <span className="pointer-events-none absolute right-3 bottom-3 h-5 w-5 border-r border-b border-gold/60" aria-hidden="true" />
-            <h1 className="text-center font-brand text-[1.6rem] font-semibold tracking-[0.14em] text-ink">WELCOME BACK</h1>
-            <div className="mx-auto mt-2 flex w-24 items-center gap-2 text-gold" aria-hidden="true">
-              <span className="h-px flex-1 bg-gold/50" />
-              <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-              <span className="h-px flex-1 bg-gold/50" />
-            </div>
-            <p className="mt-2 text-center text-sm text-ink-soft">Sign in with the details your shop admin gave you.</p>
+            <h1 className="text-center font-display text-[2.6rem] leading-none font-semibold text-maroon">Welcome back</h1>
+            <p className="mt-3 text-center text-sm text-ink-soft">Sign in with the details your shop admin gave you.</p>
 
             {(formError || signedOutReason) && (
               <p

@@ -15,4 +15,3 @@ All photos are from Pexels and used under the Pexels License (free for commercia
 | rings-box.jpg | https://www.pexels.com/photo/11473459/ | Pexels License |
 | chain.jpg | https://www.pexels.com/photo/11936873/ | Pexels License |
 | pendant.jpg | https://www.pexels.com/photo/12145316/ | Pexels License |
-| model-temple-bride.jpg | https://www.pexels.com/photo/9358365/ | Pexels License |
