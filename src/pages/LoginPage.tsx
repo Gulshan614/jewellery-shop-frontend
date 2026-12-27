@@ -30,8 +30,19 @@ const KEN_BURNS_CSS = `
   animation: login-kenburns 28s ease-in-out infinite alternate;
   will-change: transform;
 }
+@keyframes login-photo-in {
+  from { opacity: 0; clip-path: inset(6% 6% 6% 6% round 3rem); }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round 0); }
+}
+@keyframes login-form-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.login-photo-in { animation: login-photo-in 900ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.login-form-in { animation: login-form-in 700ms 150ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .login-kenburns { animation: none; transform: none; will-change: auto; }
+  .login-photo-in, .login-form-in { animation: none; }
 }
 `
 
@@ -73,8 +84,8 @@ export function LoginPage() {
       {/* The sheet: cream page inside a velvet frame, form on the left, portrait on the right. */}
       <div className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] bg-paper shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] lg:min-h-[min(40rem,calc(100vh-4rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* Portrait first on small screens */}
-        <div className="relative order-first p-3 sm:p-4 lg:order-last lg:py-4 lg:pr-4 lg:pl-0">
-          <div className="relative h-60 overflow-hidden rounded-tl-[3.5rem] rounded-br-[3.5rem] rounded-tr-xl rounded-bl-xl bg-onyx sm:h-80 lg:h-full lg:rounded-tl-[5.5rem] lg:rounded-br-[5.5rem]">
+        <div className="relative order-first flex flex-col p-3 sm:p-4 lg:order-last lg:py-4 lg:pr-4 lg:pl-0">
+          <div className="login-photo-in relative h-60 overflow-hidden rounded-tl-[3.5rem] rounded-br-[3.5rem] rounded-tr-xl rounded-bl-xl bg-onyx sm:h-80 lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-tl-[5.5rem] lg:rounded-br-[5.5rem]">
             <img
               src={LOGIN_PORTRAIT}
               alt={LOGIN_PORTRAIT_ALT}
@@ -84,20 +95,21 @@ export function LoginPage() {
               className="login-kenburns absolute inset-0 h-full w-full object-cover"
               style={{ objectPosition: LOGIN_PORTRAIT_FOCUS }}
             />
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-onyx/70 to-transparent" aria-hidden="true" />
+            <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-onyx/55 to-transparent" aria-hidden="true" />
             <p className="absolute top-6 right-7 hidden font-brand text-xs sm:block font-medium tracking-[0.32em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] lg:top-8 lg:right-9">
               JEWELLERY SHOP
             </p>
-            <div className="absolute right-5 bottom-5 left-5 hidden max-w-xs rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-white backdrop-blur-md sm:block lg:right-auto lg:bottom-8 lg:left-8 lg:[@media(max-height:760px)]:hidden">
-              <p className="flex items-center gap-2 font-brand text-[10px] tracking-[0.3em] text-gold-light">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> THE TEMPLE COLLECTION
-              </p>
-              <p className="mt-1.5 font-display text-xl font-semibold leading-snug">Antique gold, pearls and kemp stones, set by hand</p>
-            </div>
+          </div>
+          {/* Caption sits under the photo, never on it. */}
+          <div className="mt-3 hidden items-center justify-between gap-4 px-2 sm:flex">
+            <p className="flex items-center gap-2 font-brand text-[10px] tracking-[0.3em] text-gold">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> THE TEMPLE COLLECTION
+            </p>
+            <p className="truncate font-display text-[15px] italic text-ink-soft">Antique gold, pearls and kemp stones, set by hand</p>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center px-5 pt-4 pb-8 sm:px-10 lg:py-10">
+        <div className="login-form-in flex flex-col items-center justify-center px-5 pt-4 pb-8 sm:px-10 lg:py-10">
           <div className="flex items-center gap-2.5">
             <BrandMark className="h-8 w-8" />
             <span className="font-brand text-lg font-medium tracking-[0.28em] text-maroon">JEWELLERY SHOP</span>
@@ -109,7 +121,15 @@ export function LoginPage() {
             className="relative mt-5 w-full max-w-sm rounded-tr-[4rem] rounded-bl-[4rem] rounded-tl-lg rounded-br-lg border border-maroon/35 bg-white/70 px-7 pt-9 pb-8 sm:px-9 lg:[@media(max-height:700px)]:pt-7 lg:[@media(max-height:700px)]:pb-6"
             noValidate
           >
+            {/* Gold corner details */}
+            <span className="pointer-events-none absolute top-3 left-3 h-5 w-5 border-t border-l border-gold/60" aria-hidden="true" />
+            <span className="pointer-events-none absolute right-3 bottom-3 h-5 w-5 border-r border-b border-gold/60" aria-hidden="true" />
             <h1 className="text-center font-brand text-[1.6rem] font-semibold tracking-[0.14em] text-ink">WELCOME BACK</h1>
+            <div className="mx-auto mt-2 flex w-24 items-center gap-2 text-gold" aria-hidden="true">
+              <span className="h-px flex-1 bg-gold/50" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+              <span className="h-px flex-1 bg-gold/50" />
+            </div>
             <p className="mt-2 text-center text-sm text-ink-soft">Sign in with the details your shop admin gave you.</p>
 
             {(formError || signedOutReason) && (
@@ -135,7 +155,7 @@ export function LoginPage() {
                     type="email"
                     autoComplete="username"
                     placeholder="you@shop.com"
-                    className="w-full border-0 border-b border-line bg-transparent py-2 text-ink outline-none transition-colors focus:border-maroon aria-invalid:border-ruby pr-0 pl-7 placeholder:text-ink-soft/40"
+                    className="w-full border-0 border-b border-line bg-transparent py-2 text-ink outline-none transition-colors focus:border-maroon focus:shadow-[0_1px_0_0_#832729] aria-invalid:border-ruby pr-0 pl-7 placeholder:text-ink-soft/40"
                     aria-invalid={!!errors.email}
                     {...register('email')}
                   />
@@ -152,7 +172,7 @@ export function LoginPage() {
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
-                    className="w-full border-0 border-b border-line bg-transparent py-2 text-ink outline-none transition-colors focus:border-maroon aria-invalid:border-ruby pr-9 pl-7"
+                    className="w-full border-0 border-b border-line bg-transparent py-2 text-ink outline-none transition-colors focus:border-maroon focus:shadow-[0_1px_0_0_#832729] aria-invalid:border-ruby pr-9 pl-7"
                     aria-invalid={!!errors.password}
                     {...register('password')}
                   />
@@ -181,7 +201,7 @@ export function LoginPage() {
             <p className="mt-6 text-center text-xs text-ink-soft/80">For shop staff only. Ask your admin if you need an account.</p>
           </form>
 
-          <ul className="mt-6 grid w-full max-w-sm grid-cols-3 gap-2 text-center text-[11px] leading-tight text-ink-soft lg:[@media(max-height:700px)]:hidden">
+          <ul className="mt-6 flex w-full max-w-md flex-wrap justify-center gap-2 text-[11px] text-ink-soft lg:[@media(max-height:700px)]:hidden">
             {(
               [
                 [ShieldCheck, 'Hallmarked gold'],
@@ -189,10 +209,8 @@ export function LoginPage() {
                 [Lock, 'Secure staff access'],
               ] as const
             ).map(([Icon, text]) => (
-              <li key={text} className="flex flex-col items-center gap-1.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold-wash text-gold ring-1 ring-gold/25">
-                  <Icon className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-                </span>
+              <li key={text} className="flex items-center gap-1.5 rounded-full border border-gold/30 bg-white/60 px-3 py-1.5">
+                <Icon className="h-3.5 w-3.5 text-gold" strokeWidth={1.8} aria-hidden="true" />
                 {text}
               </li>
             ))}
