@@ -146,9 +146,9 @@ export function Jewel({
 }
 
 /** Round "shop by category" style tile used for product categories. */
-export function JewelBadge({ category, size = 'md' }: { category: string | null | undefined; size?: 'sm' | 'md' | 'lg' }) {
-  const dims = size === 'sm' ? 'h-10 w-10' : size === 'lg' ? 'h-24 w-24' : 'h-14 w-14'
-  const icon = size === 'sm' ? 'h-7 w-7' : size === 'lg' ? 'h-16 w-16' : 'h-10 w-10'
+export function JewelBadge({ category, size = 'md' }: { category: string | null | undefined; size?: 'xs' | 'sm' | 'md' | 'lg' }) {
+  const dims = size === 'xs' ? 'h-7 w-7' : size === 'sm' ? 'h-10 w-10' : size === 'lg' ? 'h-24 w-24' : 'h-14 w-14'
+  const icon = size === 'xs' ? 'h-5 w-5' : size === 'sm' ? 'h-7 w-7' : size === 'lg' ? 'h-16 w-16' : 'h-10 w-10'
   return (
     <span
       className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full bg-linear-to-br from-gold-wash via-white to-maroon-wash text-gold ring-1 ring-gold/25`}

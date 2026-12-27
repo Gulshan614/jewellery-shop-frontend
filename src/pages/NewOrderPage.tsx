@@ -43,7 +43,10 @@ export function NewOrderPage() {
     params.get('customerId') ? Number(params.get('customerId')) : '',
   )
   const [customerQuery, setCustomerQuery] = useState('')
-  const [lines, setLines] = useState<Line[]>([{ key: nextKey++, productId: '', quantity: '1' }])
+  // ?productId= (from a product card's 'Order this') starts the order with that piece.
+  const [lines, setLines] = useState<Line[]>(() => [
+    { key: nextKey++, productId: params.get('productId') ? Number(params.get('productId')) : '', quantity: '1' },
+  ])
   const [discount, setDiscount] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
 

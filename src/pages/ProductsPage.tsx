@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { LayoutGrid, List } from 'lucide-react'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import { LayoutGrid, List, Search, ShoppingBag, X } from 'lucide-react'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
-import { metalRatesApi, productsApi } from '../api/catalog'
+import { inventoryApi, metalRatesApi, productsApi } from '../api/catalog'
+import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
 import { AdminOnly } from '../auth/guards'
 import { JewelBadge } from '../components/Jewel'
@@ -24,7 +25,7 @@ import {
   Section,
   Spinner,
 } from '../components/ui'
-import type { MetalRate, Product, ProductSearch } from '../types/api'
+import type { Inventory, MetalRate, Product, ProductSearch } from '../types/api'
 import {
   MAKING_CHARGE_TYPES,
   METAL_TYPES,
@@ -37,7 +38,7 @@ import {
 import { makingChargeText, moneyWhole, weight } from '../utils/format'
 import { applyServerErrors } from '../utils/forms'
 import { photoForCategory } from '../utils/photos'
-import { useAction } from '../utils/hooks'
+import { useAction, useActiveProducts } from '../utils/hooks'
 
 const purityFor = (metal: MetalType | '' | undefined) =>
   PURITIES.filter((p) => !metal || PURITY_METAL[p] === metal)
@@ -72,6 +73,35 @@ export function ProductsPage() {
     for (const r of rates.data ?? []) m.set(r.purity, r)
     return m
   }, [rates.data])
+
+  // Category chips come from the pieces on sale, with how many designs each has.
+  const allActive = useActiveProducts()
+  const categories = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const p of allActive.data ?? []) m.set(p.category, (m.get(p.category) ?? 0) + 1)
+    return Array.from(m.entries()).sort((a, b) => b[1] - a[1])
+  }, [allActive.data])
+
+  // Stock for the pieces on this page (inventory has no list endpoint). 404 = stock not set up.
+  const pageItems = products.data?.items ?? []
+  const stockQueries = useQueries({
+    queries: pageItems.map((p) => ({
+      queryKey: ['inventory', p.id],
+      queryFn: () =>
+        inventoryApi.get(p.id).catch((err) => {
+          if (parseError(err).status === 404) return null
+          throw err
+        }),
+      staleTime: 30_000,
+    })),
+  })
+  const stockById = new Map<number, Inventory | null | undefined>()
+  pageItems.forEach((p, i) => stockById.set(p.id, stockQueries[i]?.data))
+
+  const filtersActive =
+    !!search.keyword || !!search.category || !!search.metalType || !!search.purity || search.active !== (isAdmin ? '' : true)
+  const clearFilters = () =>
+    setSearch((s) => ({ ...s, page: 0, keyword: '', category: '', metalType: '', purity: '', active: isAdmin ? '' : true }))
 
   const toggle = useAction((p: Product) => productsApi.setActive(p.id, !p.active), {
     success: (p) => `${p.name} is now ${p.active ? 'on sale' : 'off sale'}`,
@@ -117,64 +147,120 @@ export function ProductsPage() {
       />
 
       <Section>
-        <div className="grid grid-cols-2 gap-3 border-b border-line p-4 md:grid-cols-3 xl:grid-cols-6">
-          <input
-            className="input col-span-2"
-            placeholder="Search by name or SKU"
-            aria-label="Search"
-            value={search.keyword}
-            onChange={(e) => set({ keyword: e.target.value })}
-          />
-          <input
-            className="input"
-            placeholder="Category"
-            aria-label="Category"
-            value={search.category}
-            onChange={(e) => set({ category: e.target.value })}
-          />
-          <select
-            className="input"
-            aria-label="Metal"
-            value={search.metalType}
-            onChange={(e) => set({ metalType: e.target.value as MetalType | '', purity: '' })}
-          >
-            <EnumOptions values={METAL_TYPES} any="All metals" />
-          </select>
-          <select
-            className="input"
-            aria-label="Purity"
-            value={search.purity}
-            onChange={(e) => set({ purity: e.target.value as Purity | '' })}
-          >
-            <EnumOptions values={purityFor(search.metalType)} any="All purities" />
-          </select>
-          <select
-            className="input"
-            aria-label="Status"
-            value={String(search.active)}
-            onChange={(e) => set({ active: e.target.value === '' ? '' : e.target.value === 'true' })}
-          >
-            <option value="">On and off sale</option>
-            <option value="true">On sale</option>
-            <option value="false">Off sale</option>
-          </select>
-          <select
-            className="input col-span-2 md:col-span-1"
-            aria-label="Sort"
-            value={`${search.sortBy}:${search.direction}`}
-            onChange={(e) => {
-              const [sortBy, direction] = e.target.value.split(':') as [ProductSearch['sortBy'], 'ASC' | 'DESC']
-              set({ sortBy, direction })
-            }}
-          >
-            <option value="name:ASC">Name, A to Z</option>
-            <option value="name:DESC">Name, Z to A</option>
-            <option value="sku:ASC">SKU</option>
-            <option value="netWeight:DESC">Heaviest first</option>
-            <option value="netWeight:ASC">Lightest first</option>
-            <option value="createdAt:DESC">Newest first</option>
-          </select>
+        <div className="space-y-4 border-b border-line p-5">
+          {/* Row 1: search, metal, sort */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-60 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+              <input
+                className="input pl-10"
+                placeholder="Search by name or SKU"
+                aria-label="Search products"
+                value={search.keyword}
+                onChange={(e) => set({ keyword: e.target.value })}
+              />
+            </div>
+            <div className="flex rounded-full border border-line bg-paper p-1" role="group" aria-label="Metal">
+              {(['', ...METAL_TYPES] as const).map((m) => (
+                <button
+                  key={m || 'all'}
+                  onClick={() => set({ metalType: m, purity: '' })}
+                  aria-pressed={search.metalType === m}
+                  className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                    search.metalType === m ? 'bg-white font-medium text-maroon shadow-card' : 'text-ink-soft hover:text-maroon'
+                  }`}
+                >
+                  {m ? label(m) : 'All metals'}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                className="input w-auto "
+                aria-label="Purity"
+                value={search.purity}
+                onChange={(e) => set({ purity: e.target.value as Purity | '' })}
+              >
+                <EnumOptions values={purityFor(search.metalType)} any="Any purity" />
+              </select>
+              {isAdmin && (
+                <select
+                  className="input w-auto "
+                  aria-label="Status"
+                  value={String(search.active)}
+                  onChange={(e) => set({ active: e.target.value === '' ? '' : e.target.value === 'true' })}
+                >
+                  <option value="">On and off sale</option>
+                  <option value="true">On sale</option>
+                  <option value="false">Off sale</option>
+                </select>
+              )}
+            </div>
+          </div>
+
+          {/* Row 2: category chips, one scrollable row (scrollbar hidden; the edge fade hints at more) */}
+          <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,black_92%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              onClick={() => set({ category: '' })}
+              aria-pressed={!search.category}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                !search.category ? 'border-maroon bg-maroon text-white' : 'border-line bg-white text-ink hover:border-gold/60'
+              }`}
+            >
+              All designs
+            </button>
+            {categories.map(([name, n]) => (
+              <button
+                key={name}
+                onClick={() => set({ category: search.category === name ? '' : name })}
+                aria-pressed={search.category === name}
+                className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm transition-colors ${
+                  search.category === name ? 'border-maroon bg-maroon text-white' : 'border-line bg-white text-ink hover:border-gold/60'
+                }`}
+              >
+                <JewelBadge category={name} size="xs" />
+                {name}
+                <span className={search.category === name ? 'text-white/70' : 'text-ink-soft'}>{n}</span>
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* Result summary */}
+        {products.data && (
+          <div className="flex items-center justify-between gap-3 px-5 pt-4 text-sm text-ink-soft">
+            <p>
+              <span className="font-display text-lg font-semibold text-ink">{products.data.totalElements}</span>{' '}
+              {products.data.totalElements === 1 ? 'design' : 'designs'}
+              {search.category && <> in {search.category}</>}
+              {search.metalType && <> · {label(search.metalType)}</>}
+              {search.purity && <> · {label(search.purity)}</>}
+            </p>
+            <div className="flex items-center gap-4">
+              {filtersActive && (
+                <button onClick={clearFilters} className="inline-flex items-center gap-1 text-maroon underline-offset-4 hover:underline">
+                  <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear filters
+                </button>
+              )}
+              <select
+                className="input w-auto py-1.5 text-sm"
+                aria-label="Sort"
+                value={`${search.sortBy}:${search.direction}`}
+                onChange={(e) => {
+                  const [sortBy, direction] = e.target.value.split(':') as [ProductSearch['sortBy'], 'ASC' | 'DESC']
+                  set({ sortBy, direction })
+                }}
+              >
+                <option value="name:ASC">Name, A to Z</option>
+                <option value="name:DESC">Name, Z to A</option>
+                <option value="netWeight:DESC">Heaviest first</option>
+                <option value="netWeight:ASC">Lightest first</option>
+                <option value="createdAt:DESC">Newest first</option>
+                <option value="sku:ASC">SKU</option>
+              </select>
+            </div>
+          </div>
+        )}
 
         {products.isLoading ? (
           <Spinner />
@@ -189,6 +275,7 @@ export function ProductsPage() {
                     key={p.id}
                     product={p}
                     rate={rateByPurity.get(p.purity)}
+                    stock={stockById.get(p.id)}
                     isAdmin={isAdmin}
                     onEdit={() => setEditing(p)}
                     onToggle={() => setToggling(p)}
@@ -208,6 +295,7 @@ export function ProductsPage() {
                     <th className="num">Stone</th>
                     <th className="num">Net</th>
                     <th>Making charge</th>
+                    <th>Stock</th>
                     <th>Status</th>
                     {isAdmin && <th />}
                   </tr>
@@ -228,6 +316,9 @@ export function ProductsPage() {
                       <td className="num">{weight(p.stoneWeight)}</td>
                       <td className="num font-medium">{weight(p.netWeight)}</td>
                       <td className="whitespace-nowrap">{makingChargeText(p.makingChargeType, p.makingChargeValue)}</td>
+                      <td>
+                        <StockBadge stock={stockById.get(p.id)} />
+                      </td>
                       <td>
                         <ActiveBadge active={p.active} />
                       </td>
@@ -251,7 +342,15 @@ export function ProductsPage() {
           </>
         ) : (
           <EmptyState title="No products found">
-            {isAdmin ? 'Change the filters, or add a product to start selling it.' : 'Change the filters and try again.'}
+            {filtersActive ? (
+              <button onClick={clearFilters} className="text-maroon underline-offset-4 hover:underline">
+                Clear the filters
+              </button>
+            ) : isAdmin ? (
+              'Add a product to start selling it.'
+            ) : (
+              'Nothing is on sale yet.'
+            )}
           </EmptyState>
         )}
       </Section>
@@ -298,15 +397,38 @@ function estimate(p: Product, rate?: MetalRate): number | null {
   return metal + making
 }
 
+/** "4 in stock" / "Low stock" / "Out of stock" for the counter. */
+function StockBadge({ stock, overlay = false }: { stock: Inventory | null | undefined; overlay?: boolean }) {
+  if (stock === undefined) return <span className="text-xs text-ink-soft">…</span>
+  const base = overlay ? 'shadow-sm backdrop-blur-sm' : ''
+  if (stock === null)
+    return <span className={`rounded-full bg-white/85 px-2.5 py-0.5 text-xs text-ink-soft ring-1 ring-line ${base}`}>Stock not set up</span>
+  if (stock.availableQuantity === 0)
+    return <span className={`rounded-full bg-ruby px-2.5 py-0.5 text-xs font-medium text-white ${base}`}>Out of stock</span>
+  if (stock.lowStock)
+    return (
+      <span className={`rounded-full bg-amber-wash px-2.5 py-0.5 text-xs font-medium text-amber ring-1 ring-amber/30 ${base}`}>
+        Low stock · {stock.availableQuantity} left
+      </span>
+    )
+  return (
+    <span className={`rounded-full bg-leaf-wash px-2.5 py-0.5 text-xs font-medium text-leaf ring-1 ring-leaf/25 ${base}`}>
+      {stock.availableQuantity} in stock
+    </span>
+  )
+}
+
 function ProductCard({
   product: p,
   rate,
+  stock,
   isAdmin,
   onEdit,
   onToggle,
 }: {
   product: Product
   rate?: MetalRate
+  stock: Inventory | null | undefined
   isAdmin: boolean
   onEdit: () => void
   onToggle: () => void
@@ -360,9 +482,13 @@ function ProductCard({
           >
             {label(p.purity)}
           </span>
-          {!p.active && (
-            <span className="absolute top-3 right-3 rounded-full bg-ink/75 px-2.5 py-0.5 text-xs text-white">Off sale</span>
-          )}
+          <span className="tilt-pop absolute top-3 right-3" style={{ '--pop': '18px' } as CSSProperties}>
+            {p.active ? (
+              <StockBadge stock={stock} overlay />
+            ) : (
+              <span className="rounded-full bg-ink/75 px-2.5 py-0.5 text-xs text-white">Off sale</span>
+            )}
+          </span>
         </div>
         <div className="flex flex-1 flex-col p-5">
           <p className="text-xs tracking-wide text-ink-soft">
@@ -381,17 +507,22 @@ function ProductCard({
                 {price !== null ? moneyWhole(price) : <span className="text-base italic text-ink-soft">rate not set</span>}
               </p>
             </div>
-            {isAdmin && (
-              <div className="flex gap-1">
-                <button className="btn btn-ghost btn-sm" onClick={onEdit}>
-                  Edit
-                </button>
-                <button className="btn btn-ghost btn-sm" onClick={onToggle}>
-                  {p.active ? 'Off sale' : 'On sale'}
-                </button>
-              </div>
+            {p.active && stock && stock.availableQuantity > 0 && (
+              <Link to={`/orders/new?productId=${p.id}`} className="btn btn-primary btn-sm gap-1.5">
+                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" /> Order this
+              </Link>
             )}
           </div>
+          {isAdmin && (
+            <div className="mt-3 flex gap-1 border-t border-dashed border-line pt-2">
+              <button className="btn btn-ghost btn-sm" onClick={onEdit}>
+                Edit
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={onToggle}>
+                {p.active ? 'Take off sale' : 'Put on sale'}
+              </button>
+            </div>
+          )}
         </div>
       </Tilt>
     </li>
