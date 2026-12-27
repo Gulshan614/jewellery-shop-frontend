@@ -7,11 +7,11 @@ import { z } from 'zod'
 import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMark } from '../components/Jewel'
-import { MODEL_TEMPLE_CLOSEUP } from '../utils/photos'
+import { MODEL_TEMPLE_BRIDE } from '../utils/photos'
 
-const LOGIN_PORTRAIT = MODEL_TEMPLE_CLOSEUP
-const LOGIN_PORTRAIT_ALT = 'Close-up of a woman wearing a layered antique-gold temple necklace, choker and drop earrings'
-const LOGIN_PORTRAIT_FOCUS = '50% 30%'
+const LOGIN_PORTRAIT = MODEL_TEMPLE_BRIDE
+const LOGIN_PORTRAIT_ALT = 'Indian bride in a silk saree wearing a gold temple maang tikka, pearl jhumkas and layered antique-gold necklaces'
+const LOGIN_PORTRAIT_FOCUS = '50% 22%'
 
 const schema = z.object({
   email: z.email('Enter a valid email address').max(150),
@@ -88,11 +88,11 @@ export function LoginPage() {
             <p className="absolute top-6 right-7 hidden font-brand text-xs sm:block font-medium tracking-[0.32em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] lg:top-8 lg:right-9">
               JEWELLERY SHOP
             </p>
-            <div className="absolute right-5 bottom-5 left-5 hidden max-w-xs rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-white backdrop-blur-md sm:block lg:right-auto lg:bottom-8 lg:left-8">
+            <div className="absolute right-5 bottom-5 left-5 hidden max-w-xs rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-white backdrop-blur-md sm:block lg:right-auto lg:bottom-8 lg:left-8 lg:[@media(max-height:760px)]:hidden">
               <p className="flex items-center gap-2 font-brand text-[10px] tracking-[0.3em] text-gold-light">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> THE TEMPLE COLLECTION
               </p>
-              <p className="mt-1.5 font-display text-xl font-semibold leading-snug">Antique gold, kundan and polki, set by hand</p>
+              <p className="mt-1.5 font-display text-xl font-semibold leading-snug">Antique gold, pearls and kemp stones, set by hand</p>
             </div>
           </div>
         </div>
