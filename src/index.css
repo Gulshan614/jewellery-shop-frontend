@@ -664,3 +664,32 @@
     animation: none;
   }
 }
+
+/* ---------- Print ----------
+   The app chrome (top bar, sidebar) carries print:hidden. Printed estimates come in two
+   layouts, picked by html[data-print] which the estimator sets just before window.print(). */
+.slip-thermal,
+.slip-a4 {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  html[data-print='thermal'] .slip-thermal,
+  html[data-print='a4'] .slip-a4 {
+    display: block;
+  }
+  html[data-print='thermal'] body {
+    width: 74mm;
+  }
+  .panel {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  a[href]::after {
+    content: none;
+  }
+}

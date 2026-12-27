@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import toast from 'react-hot-toast'
-import { productsApi } from '../api/catalog'
+import { metalRatesApi, productsApi } from '../api/catalog'
 import { errorMessage } from '../api/errors'
 import { customersApi } from '../api/sales'
 import type { Customer, Product } from '../types/api'
+import { isStaleRate, toRateMap } from './bullion'
 
 /** All customers (the API returns a plain list) plus an id -> customer lookup. */
 export function useCustomers() {
@@ -46,4 +47,16 @@ export function useAction<TVars, TResult = unknown>(
     },
     onError: (err) => toast.error(errorMessage(err)),
   })
+}
+
+/** Current rate for every purity (shared cache with the top-bar ticker), with freshness info. */
+export function useCurrentRates() {
+  const query = useQuery({ queryKey: ['metal-rates', 'current'], queryFn: metalRatesApi.currentAll })
+  const byPurity = useMemo(() => toRateMap(query.data), [query.data])
+  const latest = useMemo(
+    () => (query.data ?? []).reduce<string | null>((acc, r) => (!acc || r.effectiveFrom > acc ? r.effectiveFrom : acc), null),
+    [query.data],
+  )
+  const stale = useMemo(() => (query.data ?? []).filter((r) => isStaleRate(r)), [query.data])
+  return { ...query, byPurity, latest, stale }
 }

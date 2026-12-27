@@ -4,10 +4,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { inventoryApi, metalRatesApi } from '../api/catalog'
 import { parseError } from '../api/errors'
 import { ordersApi } from '../api/sales'
+import { StaleRateBanner } from '../components/StaleRateBanner'
 import { PageHeader, Section, Spinner } from '../components/ui'
 import type { MetalRate, Product } from '../types/api'
 import { label, type Purity } from '../types/enums'
 import { makingChargeText, money, weight } from '../utils/format'
+import { purityText } from '../utils/bullion'
 import { useAction, useActiveProducts, useCustomers } from '../utils/hooks'
 
 interface Line {
@@ -131,6 +133,7 @@ export function NewOrderPage() {
         title="New order"
         description="Pick the customer and the pieces. The order is priced from the current metal rate when you create it."
       />
+      <StaleRateBanner className="mb-6" />
       <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <Section title="Customer">
@@ -230,13 +233,13 @@ export function NewOrderPage() {
                         <option value="">Choose a product</option>
                         {(products.data ?? []).map((prod) => (
                           <option key={prod.id} value={prod.id}>
-                            {prod.name} · {prod.sku} · {label(prod.purity)} · {prod.netWeight} g
+                            {prod.name} · {prod.sku} · {purityText(prod.purity)} · {weight(prod.netWeight)}
                           </option>
                         ))}
                       </select>
                       {p && (
                         <p className="mt-1.5 text-xs text-ink-soft">
-                          {label(p.purity)} · net {weight(p.netWeight)} · making {makingChargeText(p.makingChargeType, p.makingChargeValue)}
+                          {purityText(p.purity)} · net {weight(p.netWeight)} · making {makingChargeText(p.makingChargeType, p.makingChargeValue)}
                           {' · '}
                           {inStock === undefined ? (
                             'checking stock…'

@@ -19,6 +19,7 @@ import {
 import type { Inventory, Product } from '../types/api'
 import { label } from '../types/enums'
 import { count, dateTime, weight } from '../utils/format'
+import { purityText } from '../utils/bullion'
 import { useAction } from '../utils/hooks'
 
 type Action = 'create' | 'stock-in' | 'adjust' | 'reorder' | 'movements'
@@ -173,7 +174,7 @@ function StockTable({ rows }: { rows: Row[] }) {
                     <p className="font-medium leading-snug">{r.product?.name ?? `Product #${id}`}</p>
                     <p className="text-xs text-ink-soft">{r.product?.sku}</p>
                   </td>
-                  <td className="whitespace-nowrap">{r.product ? label(r.product.purity) : '—'}</td>
+                  <td className="whitespace-nowrap">{r.product ? purityText(r.product.purity) : '—'}</td>
                   <td className="num">{r.product ? weight(r.product.netWeight) : '—'}</td>
                   {r.loading ? (
                     <td colSpan={4} className="text-ink-soft">

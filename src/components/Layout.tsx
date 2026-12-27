@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import {
   Bell,
   Calculator,
@@ -20,10 +19,11 @@ import {
 } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { metalRatesApi } from '../api/catalog'
 import { API_BASE_URL } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { label, type Purity } from '../types/enums'
+import { dateTime, friendlyDateTime } from '../utils/format'
+import { useCurrentRates } from '../utils/hooks'
 import { BrandMark } from './Jewel'
 
 interface NavItem {
@@ -49,7 +49,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: '/products', text: 'Products', icon: Gem },
       { to: '/inventory', text: 'Inventory', icon: Package },
       { to: '/metal-rates', text: 'Metal rates', icon: Coins },
-      { to: '/billing/calculator', text: 'Bill calculator', icon: Calculator },
+      { to: '/billing/calculator', text: 'Quick estimate', icon: Calculator },
     ],
   },
   {
@@ -63,24 +63,92 @@ const NAV: { group: string; items: NavItem[] }[] = [
   },
 ]
 
-const TICKER: Purity[] = ['K24', 'K22', 'K18', 'SILVER_925', 'PLATINUM_950']
+const TICKER: Purity[] = ['K24', 'K22', 'K18', 'PLATINUM_950', 'SILVER_925']
+const TICKER_TEXT: Record<Purity, string> = {
+  K24: '24K',
+  K22: '22K',
+  K18: '18K',
+  SILVER_925: 'Silver',
+  PLATINUM_950: 'Platinum',
+}
 const rupee = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 
-/** Live per-gram rates in the top bar, the way a showroom displays the day's gold rate. */
+const UNITS = [
+  { key: 'g', text: '/g', factor: 1 },
+  { key: '10g', text: '/10g', factor: 10 },
+  { key: 'kg', text: '/kg', factor: 1000 },
+] as const
+type Unit = (typeof UNITS)[number]['key']
+
+function readUnit(): Unit {
+  try {
+    const v = localStorage.getItem('ticker-unit')
+    return UNITS.some((u) => u.key === v) ? (v as Unit) : 'g'
+  } catch {
+    return 'g'
+  }
+}
+
+/**
+ * Live rates in the top bar, the way a showroom displays the day's gold rate: switchable between
+ * per gram, per 10 g and per kg, with the time they were set and an amber flag on any rate that is
+ * not from today. Clicking a rate opens the rate board.
+ */
 function RateTicker() {
-  const { data } = useQuery({ queryKey: ['metal-rates', 'current'], queryFn: metalRatesApi.currentAll })
-  const set = TICKER.map((p) => [p, data?.find((r) => r.purity === p)] as const).filter(([, r]) => r)
+  const { data, latest, stale } = useCurrentRates()
+  const [unit, setUnit] = useState<Unit>(readUnit)
+  const u = UNITS.find((x) => x.key === unit) ?? UNITS[0]
+  const set = TICKER.flatMap((p) => {
+    const r = data?.find((x) => x.purity === p)
+    return r ? [[p, r] as const] : []
+  })
   if (set.length === 0) return <span className="text-sm text-white/60">Today's rates are not set yet</span>
+  const cycle = () => {
+    const next = UNITS[(UNITS.indexOf(u) + 1) % UNITS.length].key
+    setUnit(next)
+    try {
+      localStorage.setItem('ticker-unit', next)
+    } catch {
+      /* a per-viewer convenience only */
+    }
+  }
   return (
-    <ul className="flex items-center gap-5 overflow-x-auto text-sm scrollbar-none">
-      {set.map(([p, r]) => (
-        <li key={p} className="flex shrink-0 items-baseline gap-1.5">
-          <span className="text-white/65">{label(p)}</span>
-          <span className="font-brand font-semibold tracking-wide text-gold-light">₹{rupee.format(r!.ratePerGram)}</span>
-          <span className="text-xs text-white/45">/g</span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex min-w-0 items-center gap-3">
+      <ul className="flex min-w-0 items-center gap-3 overflow-x-auto text-sm scrollbar-none xl:gap-4">
+        {set.map(([p, r]) => {
+          const old = stale.includes(r)
+          return (
+            <li key={p} className="shrink-0">
+              <NavLink
+                to="/metal-rates"
+                className="flex items-baseline gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-white/10"
+                title={`${label(p)} · set ${dateTime(r.effectiveFrom)}${old ? ' · not updated today' : ''}`}
+              >
+                <span className="text-white/65">{TICKER_TEXT[p]}</span>
+                <span className={`font-brand font-semibold tracking-wide tabular-nums ${old ? 'text-white/70' : 'text-gold-light'}`}>
+                  ₹{rupee.format(r.ratePerGram * u.factor)}
+                </span>
+                {old && <span className="h-1.5 w-1.5 self-center rounded-full bg-[#f0b040]" aria-label="not updated today" />}
+              </NavLink>
+            </li>
+          )
+        })}
+      </ul>
+      <button
+        type="button"
+        onClick={cycle}
+        className="shrink-0 rounded-full border border-white/20 px-2 py-0.5 text-xs text-white/80 transition-colors hover:bg-white/10"
+        title="Show rates per gram, per 10 g or per kg"
+        aria-label={`Rates shown ${u.text}. Change unit`}
+      >
+        {u.text}
+      </button>
+      {latest && (
+        <span className={`hidden shrink-0 text-xs 2xl:inline ${stale.length ? 'text-[#f0c070]' : 'text-white/50'}`}>
+          {stale.length ? `Not updated today · ${friendlyDateTime(latest)}` : `Updated ${friendlyDateTime(latest)}`}
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -106,7 +174,7 @@ export function Layout() {
   return (
     <div className="min-h-screen">
       {/* Top bar */}
-      <header className="sticky top-0 z-30 bg-maroon-velvet text-white shadow-[0_8px_24px_-16px_rgba(90,23,25,0.9)]">
+      <header className="sticky top-0 z-30 bg-maroon-velvet print:hidden text-white shadow-[0_8px_24px_-16px_rgba(90,23,25,0.9)]">
         <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
           <button
             className="rounded-full p-2 text-white/85 transition-colors hover:bg-white/10 lg:hidden"
@@ -147,9 +215,9 @@ export function Layout() {
         <div className="h-[3px] bg-gold-sheen opacity-80" />
       </header>
 
-      <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
         {/* Desktop sidebar */}
-        <aside className="sticky top-[67px] hidden h-[calc(100vh-67px)] overflow-y-auto border-r border-line bg-white/70 backdrop-blur-sm lg:block">
+        <aside className="sticky top-[67px] hidden print:!hidden h-[calc(100vh-67px)] overflow-y-auto border-r border-line bg-white/70 backdrop-blur-sm lg:block">
           {nav}
         </aside>
 
@@ -163,7 +231,7 @@ export function Layout() {
           </div>
         )}
 
-        <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-10">
+        <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-10 print:p-0">
           <PageTransition pathname={location.pathname}>
             <Outlet />
           </PageTransition>
@@ -293,22 +361,18 @@ function SideNav({ isAdmin }: { isAdmin: boolean }) {
 }
 
 function RateTickerLight() {
-  const { data } = useQuery({ queryKey: ['metal-rates', 'current'], queryFn: metalRatesApi.currentAll })
-  const r22 = data?.find((r) => r.purity === 'K22')
-  const r24 = data?.find((r) => r.purity === 'K24')
-  if (!r22 && !r24) return null
+  const { byPurity, stale } = useCurrentRates()
+  const shown = (['K24', 'K22', 'SILVER_925'] as Purity[]).filter((p) => byPurity.has(p))
+  if (shown.length === 0) return null
   return (
-    <p className="text-sm text-ink-soft">
-      {r24 && (
-        <>
-          24K <span className="font-brand font-semibold text-maroon">₹{rupee.format(r24.ratePerGram)}</span>/g{'  '}
-        </>
-      )}
-      {r22 && (
-        <>
-          22K <span className="font-brand font-semibold text-maroon">₹{rupee.format(r22.ratePerGram)}</span>/g
-        </>
-      )}
+    <p className='flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft'>
+      {shown.map((p) => (
+        <span key={p}>
+          {TICKER_TEXT[p]}{' '}
+          <span className='font-brand font-semibold tabular-nums text-maroon'>₹{rupee.format(byPurity.get(p)?.ratePerGram ?? 0)}</span>/g
+        </span>
+      ))}
+      {stale.length > 0 && <span className='text-amber'>Not updated today</span>}
     </p>
   )
 }

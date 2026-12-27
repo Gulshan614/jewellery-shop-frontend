@@ -36,6 +36,7 @@ import {
   type Purity,
 } from '../types/enums'
 import { makingChargeText, moneyWhole, weight } from '../utils/format'
+import { purityText } from '../utils/bullion'
 import { applyServerErrors } from '../utils/forms'
 import { photoForCategory } from '../utils/photos'
 import { useAction, useActiveProducts } from '../utils/hooks'
@@ -311,7 +312,7 @@ export function ProductsPage() {
                         </span>
                       </td>
                       <td>{p.category}</td>
-                      <td className="whitespace-nowrap">{label(p.purity)}</td>
+                      <td className="whitespace-nowrap">{purityText(p.purity)}</td>
                       <td className="num">{weight(p.grossWeight)}</td>
                       <td className="num">{weight(p.stoneWeight)}</td>
                       <td className="num font-medium">{weight(p.netWeight)}</td>
@@ -480,7 +481,7 @@ function ProductCard({
             className="tilt-pop absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-maroon ring-1 ring-gold/25"
             style={{ '--pop': '18px' } as CSSProperties}
           >
-            {label(p.purity)}
+            {purityText(p.purity)}
           </span>
           <span className="tilt-pop absolute top-3 right-3" style={{ '--pop': '18px' } as CSSProperties}>
             {p.active ? (
