@@ -1,3 +1,23 @@
+import {
+  Ban,
+  BadgeCheck,
+  BadgeIndianRupee,
+  Bell,
+  CircleCheck,
+  CircleDashed,
+  CircleDot,
+  CircleSlash,
+  CircleX,
+  Clock,
+  FileText,
+  Hammer,
+  PackageCheck,
+  Receipt,
+  RotateCcw,
+  Send,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { errorMessage } from '../api/errors'
 import { label } from '../types/enums'
@@ -124,42 +144,58 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 // ---------- Status badges ----------
 
-type Tone = 'neutral' | 'gold' | 'leaf' | 'ruby' | 'amber' | 'maroon'
+type Tone = 'neutral' | 'gold' | 'leaf' | 'leaf-solid' | 'ruby' | 'ruby-outline' | 'amber' | 'slate' | 'maroon'
 
 const TONES: Record<Tone, string> = {
-  neutral: 'bg-paper text-ink-soft border-line',
-  gold: 'bg-gold-wash text-[#7a5a14] border-gold/30',
-  leaf: 'bg-leaf-wash text-leaf border-leaf/25',
-  ruby: 'bg-ruby-wash text-ruby border-ruby/25',
-  amber: 'bg-amber-wash text-amber border-amber/25',
+  neutral: 'bg-stone-100 text-stone-600 border-stone-300/70',
+  gold: 'bg-gold-wash text-[#7a5a14] border-gold/35',
+  leaf: 'bg-leaf-wash text-leaf border-leaf/30',
+  'leaf-solid': 'bg-leaf text-white border-leaf',
+  ruby: 'bg-ruby-wash text-ruby border-ruby/30',
+  'ruby-outline': 'bg-white text-ruby border-ruby/55 border-dashed',
+  amber: 'bg-amber-wash text-amber border-amber/35',
+  slate: 'bg-slate-100 text-slate-700 border-slate-300',
   maroon: 'bg-maroon text-white border-maroon',
 }
 
-const STATUS_TONE: Record<string, Tone> = {
-  PENDING: 'amber',
-  CONFIRMED: 'gold',
-  IN_PROGRESS: 'gold',
-  READY_FOR_BILLING: 'gold',
-  COMPLETED: 'leaf',
-  DELIVERED: 'maroon',
-  CANCELLED: 'neutral',
-  REJECTED: 'ruby',
-  UNPAID: 'amber',
-  PARTIALLY_PAID: 'gold',
-  PAID: 'leaf',
-  REFUNDED: 'neutral',
-  PARTIALLY_REFUNDED: 'neutral',
-  GENERATED: 'gold',
-  FAILED: 'ruby',
-  CREATED: 'neutral',
-  SENT: 'leaf',
+/** Each status gets a tone and an icon, so stages differ by more than colour alone. */
+const STATUS_STYLE: Record<string, { tone: Tone; icon: LucideIcon }> = {
+  // Order progress (PENDING / COMPLETED / CANCELLED / REFUNDED also cover payment records and invoices)
+  PENDING: { tone: 'amber', icon: Clock },
+  CONFIRMED: { tone: 'slate', icon: CircleCheck },
+  IN_PROGRESS: { tone: 'gold', icon: Hammer },
+  READY_FOR_BILLING: { tone: 'gold', icon: Receipt },
+  COMPLETED: { tone: 'leaf', icon: BadgeCheck },
+  DELIVERED: { tone: 'leaf-solid', icon: PackageCheck },
+  CANCELLED: { tone: 'neutral', icon: CircleSlash },
+  REJECTED: { tone: 'ruby', icon: Ban },
+  // Order payment
+  UNPAID: { tone: 'ruby-outline', icon: CircleDashed },
+  PARTIALLY_PAID: { tone: 'gold', icon: CircleDot },
+  PAID: { tone: 'leaf', icon: BadgeIndianRupee },
+  REFUNDED: { tone: 'neutral', icon: Undo2 },
+  // Payment records, invoices, notifications
+  PARTIALLY_REFUNDED: { tone: 'neutral', icon: RotateCcw },
+  FAILED: { tone: 'ruby', icon: CircleX },
+  GENERATED: { tone: 'slate', icon: FileText },
+  CREATED: { tone: 'neutral', icon: Bell },
+  SENT: { tone: 'leaf', icon: Send },
 }
 
-export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+export function Badge({
+  tone = 'neutral',
+  icon: Icon,
+  children,
+}: {
+  tone?: Tone
+  icon?: LucideIcon
+  children: ReactNode
+}) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border py-0.5 text-xs font-medium ${Icon ? 'pr-2.5 pl-2' : 'px-2.5'} ${TONES[tone]}`}
     >
+      {Icon && <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />}
       {children}
     </span>
   )
@@ -167,7 +203,12 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
 
 export function StatusBadge({ value }: { value: string | null | undefined }) {
   if (!value) return <span className="text-ink-soft">—</span>
-  return <Badge tone={STATUS_TONE[value] ?? 'neutral'}>{label(value)}</Badge>
+  const style = STATUS_STYLE[value]
+  return (
+    <Badge tone={style?.tone ?? 'neutral'} icon={style?.icon}>
+      {label(value)}
+    </Badge>
+  )
 }
 
 export function ActiveBadge({ active }: { active: boolean }) {

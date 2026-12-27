@@ -27,6 +27,13 @@ import { useAction } from '../utils/hooks'
 
 const purityFor = (metal: MetalType | '') => PURITIES.filter((p) => !metal || PURITY_METAL[p] === metal)
 
+/** "Gold · 22K", or just "Silver 925" when the purity label already names the metal. */
+function metalAndPurity(r: Pick<MetalRate, 'metalType' | 'purity'>) {
+  const metal = label(r.metalType)
+  const purity = label(r.purity)
+  return purity.toLowerCase().startsWith(metal.toLowerCase()) ? purity : `${metal} · ${purity}`
+}
+
 export function MetalRatesPage() {
   const [filters, setFilters] = useState<{ metalType: MetalType | ''; purity: Purity | ''; from: string; to: string }>(
     { metalType: '', purity: '', from: '', to: '' },
@@ -41,8 +48,8 @@ export function MetalRatesPage() {
       metalRatesApi.history({
         metalType: filters.metalType,
         purity: filters.purity,
-        from: toLocalDateTime(filters.from),
-        to: toLocalDateTime(filters.to),
+        from: filters.from ? `${filters.from}T00:00:00` : undefined,
+        to: filters.to ? `${filters.to}T23:59:59` : undefined,
         page,
         size: 20,
       }),
@@ -53,6 +60,8 @@ export function MetalRatesPage() {
     invalidate: [['metal-rates']],
     onSuccess: () => setDeleting(null),
   })
+
+  const filtered = Boolean(filters.metalType || filters.purity || filters.from || filters.to)
 
   const setFilter = (patch: Partial<typeof filters>) => {
     setPage(0)
@@ -77,37 +86,72 @@ export function MetalRatesPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Section title="Rate history">
-          <div className="grid grid-cols-2 gap-3 border-b border-line p-4 md:grid-cols-4">
-            <select
-              className="input"
-              aria-label="Metal"
-              value={filters.metalType}
-              onChange={(e) => setFilter({ metalType: e.target.value as MetalType | '', purity: '' })}
-            >
-              <EnumOptions values={METAL_TYPES} any="All metals" />
-            </select>
-            <select
-              className="input"
-              aria-label="Purity"
-              value={filters.purity}
-              onChange={(e) => setFilter({ purity: e.target.value as Purity | '' })}
-            >
-              <EnumOptions values={purityFor(filters.metalType)} any="All purities" />
-            </select>
-            <input
-              type="datetime-local"
-              className="input"
-              aria-label="From"
-              value={filters.from}
-              onChange={(e) => setFilter({ from: e.target.value })}
-            />
-            <input
-              type="datetime-local"
-              className="input"
-              aria-label="To"
-              value={filters.to}
-              onChange={(e) => setFilter({ to: e.target.value })}
-            />
+          <div className="border-b border-line p-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div>
+                <label className="label" htmlFor="rh-metal">
+                  Metal
+                </label>
+                <select
+                  id="rh-metal"
+                  className="input"
+                  value={filters.metalType}
+                  onChange={(e) => setFilter({ metalType: e.target.value as MetalType | '', purity: '' })}
+                >
+                  <EnumOptions values={METAL_TYPES} any="All metals" />
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="rh-purity">
+                  Purity
+                </label>
+                <select
+                  id="rh-purity"
+                  className="input"
+                  value={filters.purity}
+                  onChange={(e) => setFilter({ purity: e.target.value as Purity | '' })}
+                >
+                  <EnumOptions values={purityFor(filters.metalType)} any="All purities" />
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="rh-from">
+                  From
+                </label>
+                <input
+                  id="rh-from"
+                  type="date"
+                  className={`input ${filters.from ? '' : 'text-ink-soft'}`}
+                  value={filters.from}
+                  max={filters.to || undefined}
+                  onChange={(e) => setFilter({ from: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="rh-to">
+                  To
+                </label>
+                <input
+                  id="rh-to"
+                  type="date"
+                  className={`input ${filters.to ? '' : 'text-ink-soft'}`}
+                  value={filters.to}
+                  min={filters.from || undefined}
+                  onChange={(e) => setFilter({ to: e.target.value })}
+                />
+              </div>
+            </div>
+            {filtered && (
+              <div className="mt-2 flex justify-end">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-maroon underline-offset-2 hover:underline"
+                  onClick={() => setFilter({ metalType: '', purity: '', from: '', to: '' })}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
           </div>
           {history.isLoading ? (
             <Spinner />
@@ -120,12 +164,13 @@ export function MetalRatesPage() {
                   <thead>
                     <tr>
                       <th>Effective from</th>
-                      <th>Metal</th>
-                      <th>Purity</th>
+                      <th>Metal · purity</th>
                       <th className="num">Rate per gram</th>
                       <th>Remarks</th>
                       <th>Set by</th>
-                      <th />
+                      <th className="relative">
+                        <span className="sr-only">Actions</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -137,13 +182,14 @@ export function MetalRatesPage() {
                             <span className="ml-2 text-xs text-amber">scheduled</span>
                           )}
                         </td>
-                        <td>{label(r.metalType)}</td>
-                        <td>{label(r.purity)}</td>
-                        <td className="num font-medium">{money(r.ratePerGram)}</td>
-                        <td className="max-w-[16rem] truncate text-ink-soft" title={r.remarks ?? ''}>
+                        <td className="whitespace-nowrap">{metalAndPurity(r)}</td>
+                        <td className="num whitespace-nowrap font-medium">{money(r.ratePerGram)}</td>
+                        <td className="max-w-[14rem] truncate text-ink-soft" title={r.remarks ?? ''}>
                           {r.remarks || '—'}
                         </td>
-                        <td className="text-ink-soft">{r.createdBy ?? '—'}</td>
+                        <td className="whitespace-nowrap text-ink-soft" title={r.createdBy ?? undefined}>
+                          {r.createdBy ? r.createdBy.split('@')[0] : '—'}
+                        </td>
                         <td className="text-right">
                           {isFuture(r.effectiveFrom) && (
                             <AdminOnly>

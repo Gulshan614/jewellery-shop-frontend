@@ -178,6 +178,7 @@ export function OrderDetailPage() {
                     : 'An invoice can be generated once the order is confirmed or ready for billing.'}
               </EmptyState>
             ) : (
+              <div className="overflow-x-auto">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -213,6 +214,7 @@ export function OrderDetailPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
           </Section>
         </div>

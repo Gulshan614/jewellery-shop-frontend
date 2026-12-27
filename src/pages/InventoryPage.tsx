@@ -1,5 +1,7 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { BellRing, ChevronDown, PackagePlus, ScrollText, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { inventoryApi, productsApi } from '../api/catalog'
 import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
@@ -155,7 +157,9 @@ function StockTable({ rows }: { rows: Row[] }) {
               <th className="num">Reorder at</th>
               <th>Status</th>
               <th>Updated</th>
-              <th />
+              <th className="relative">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody className="stagger-rows">
@@ -165,11 +169,11 @@ function StockTable({ rows }: { rows: Row[] }) {
               const open = (type: Action) => setAction({ type, productId: id, product: r.product, inventory: inv ?? undefined })
               return (
                 <tr key={id}>
-                  <td>
-                    <p className="font-medium">{r.product?.name ?? `Product #${id}`}</p>
+                  <td className="min-w-[15rem]">
+                    <p className="font-medium leading-snug">{r.product?.name ?? `Product #${id}`}</p>
                     <p className="text-xs text-ink-soft">{r.product?.sku}</p>
                   </td>
-                  <td>{r.product ? label(r.product.purity) : '—'}</td>
+                  <td className="whitespace-nowrap">{r.product ? label(r.product.purity) : '—'}</td>
                   <td className="num">{r.product ? weight(r.product.netWeight) : '—'}</td>
                   {r.loading ? (
                     <td colSpan={4} className="text-ink-soft">
@@ -192,28 +196,25 @@ function StockTable({ rows }: { rows: Row[] }) {
                     </>
                   )}
                   <td className="whitespace-nowrap text-right">
-                    {inv && (
-                      <button className="btn btn-ghost btn-sm" onClick={() => open('movements')}>
-                        History
-                      </button>
-                    )}
                     {isAdmin && !r.loading && !r.error && !inv && (
                       <button className="btn btn-secondary btn-sm" onClick={() => open('create')}>
                         Set up stock
                       </button>
                     )}
-                    {isAdmin && inv && (
-                      <>
-                        <button className="btn btn-ghost btn-sm" onClick={() => open('stock-in')}>
-                          Stock in
-                        </button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => open('adjust')}>
-                          Adjust
-                        </button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => open('reorder')}>
-                          Reorder level
-                        </button>
-                      </>
+                    {inv && (
+                      <ManageMenu
+                        label={`Manage stock for ${r.product?.name ?? `product #${id}`}`}
+                        items={[
+                          { label: 'Stock history', icon: ScrollText, onSelect: () => open('movements') },
+                          ...(isAdmin
+                            ? [
+                                { label: 'Stock in', icon: PackagePlus, onSelect: () => open('stock-in') },
+                                { label: 'Adjust stock', icon: SlidersHorizontal, onSelect: () => open('adjust') },
+                                { label: 'Change reorder level', icon: BellRing, onSelect: () => open('reorder') },
+                              ]
+                            : []),
+                        ]}
+                      />
                     )}
                   </td>
                 </tr>
@@ -254,6 +255,142 @@ function StockTable({ rows }: { rows: Row[] }) {
       >
         {action?.type === 'movements' && <Movements productId={action.productId} />}
       </Modal>
+    </>
+  )
+}
+
+interface MenuItem {
+  label: string
+  icon: LucideIcon
+  onSelect: () => void
+}
+
+const MENU_WIDTH = 216 // px, matches w-54
+const MENU_GAP = 4
+
+/**
+ * A small action menu for one table row. It is rendered in a portal with fixed coordinates so the
+ * table's overflow-x wrapper cannot clip it, and closes on outside click, Escape, Tab, scroll or resize.
+ */
+function ManageMenu({ label: accessibleLabel, items }: { label: string; items: MenuItem[] }) {
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number } | null>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const menuId = useId()
+  const open = pos !== null
+
+  const show = () => {
+    const r = button.current?.getBoundingClientRect()
+    if (!r) return
+    const estimatedHeight = items.length * 40 + 12
+    const left = Math.max(8, Math.min(r.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8))
+    const fitsBelow = r.bottom + MENU_GAP + estimatedHeight <= window.innerHeight - 8
+    setPos(
+      fitsBelow ? { top: r.bottom + MENU_GAP, left } : { bottom: window.innerHeight - r.top + MENU_GAP, left },
+    )
+  }
+
+  useEffect(() => {
+    if (!open) return
+    menu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
+    const close = () => setPos(null)
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node
+      if (!menu.current?.contains(target) && !button.current?.contains(target)) close()
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        close()
+        button.current?.focus()
+      } else if (e.key === 'Tab') {
+        close()
+      }
+    }
+    // Fixed coordinates would drift away from the button, so any scroll closes the menu.
+    const onScroll = (e: Event) => {
+      if (!menu.current?.contains(e.target as Node)) close()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', close)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [open])
+
+  const onMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const buttons = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])
+    if (!buttons.length) return
+    const i = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    let next: number | null = null
+    if (e.key === 'ArrowDown') next = (i + 1) % buttons.length
+    else if (e.key === 'ArrowUp') next = (i - 1 + buttons.length) % buttons.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = buttons.length - 1
+    if (next !== null) {
+      e.preventDefault()
+      buttons[next].focus()
+    }
+  }
+
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        className="btn btn-secondary btn-sm gap-1"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-label={accessibleLabel}
+        onClick={() => (open ? setPos(null) : show())}
+        onKeyDown={(e) => {
+          if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            e.preventDefault()
+            show()
+          }
+        }}
+      >
+        Manage
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      {open &&
+        createPortal(
+          <div
+            ref={menu}
+            id={menuId}
+            role="menu"
+            aria-label={accessibleLabel}
+            onKeyDown={onMenuKeyDown}
+            style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: MENU_WIDTH }}
+            className="fixed z-50 animate-scale-in rounded-xl border border-gold/25 bg-white p-1.5 text-left text-sm text-ink shadow-float"
+          >
+            {items.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left outline-none hover:bg-gold-wash focus:bg-gold-wash focus:text-maroon"
+                onClick={() => {
+                  setPos(null)
+                  item.onSelect()
+                }}
+              >
+                <item.icon className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                {item.label}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
     </>
   )
 }
