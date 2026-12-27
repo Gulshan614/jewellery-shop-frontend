@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { MODEL_TEAL_SAREE, photoForCategory } from '../utils/photos'
+import { BRIDE_PORTRAIT, photoForCategory } from '../utils/photos'
 import { JewelBadge } from './Jewel'
 
 /** Wide editorial banner in the manner of a jewellery-store home page. */
@@ -9,11 +9,11 @@ export function CollectionBanner() {
     <section className="group relative grid overflow-hidden rounded-3xl bg-[radial-gradient(90%_140%_at_0%_0%,#a1403f_0%,#832729_25%,#5a1719_55%)] text-white shadow-lift md:grid-cols-[1.05fr_1fr]">
       <div className="relative h-64 overflow-hidden sm:h-80 md:order-2 md:h-auto md:min-h-88">
         <img
-          src={MODEL_TEAL_SAREE}
-          alt="A woman in a teal silk saree wearing a ruby choker and a long layered gold haar"
+          src={BRIDE_PORTRAIT}
+          alt="A bride in a red dupatta wearing a gold kundan choker, chandbali earrings and a nath"
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-1600 ease-silk motion-safe:group-hover:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_38%] transition-transform duration-1600 ease-silk motion-safe:group-hover:scale-[1.04]"
         />
         {/* Blend the photo into the velvet panel */}
         <div
