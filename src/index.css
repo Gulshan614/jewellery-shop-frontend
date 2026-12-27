@@ -485,7 +485,8 @@
 }
 
 @utility num {
-  @apply text-right tabular-nums;
+  /* lining-nums too: this utility would otherwise override the display fonts' lining-figure rule. */
+  @apply text-right tabular-nums lining-nums;
 }
 
 @layer base {
