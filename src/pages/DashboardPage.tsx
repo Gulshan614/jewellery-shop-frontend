@@ -87,7 +87,7 @@ function HeroPattern() {
   return (
     <svg
       viewBox="0 0 400 400"
-      className="pointer-events-none absolute -top-24 -right-24 h-[26rem] w-[26rem] text-gold-light opacity-[0.12]"
+      className="pointer-events-none absolute -top-24 -right-24 h-104 w-104 text-gold-light opacity-[0.12]"
       fill="none"
       stroke="currentColor"
       aria-hidden="true"

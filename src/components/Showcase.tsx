@@ -7,17 +7,17 @@ import { JewelBadge } from './Jewel'
 export function CollectionBanner() {
   return (
     <section className="group relative grid overflow-hidden rounded-3xl bg-[radial-gradient(90%_140%_at_0%_0%,#a1403f_0%,#832729_25%,#5a1719_55%)] text-white shadow-lift md:grid-cols-[1.05fr_1fr]">
-      <div className="relative h-64 overflow-hidden sm:h-80 md:order-2 md:h-auto md:min-h-[22rem]">
+      <div className="relative h-64 overflow-hidden sm:h-80 md:order-2 md:h-auto md:min-h-88">
         <img
           src={MODEL_TEAL_SAREE}
           alt="A woman in a teal silk saree wearing a ruby choker and a long layered gold haar"
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-[1600ms] ease-silk motion-safe:group-hover:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-1600 ease-silk motion-safe:group-hover:scale-[1.04]"
         />
         {/* Blend the photo into the velvet panel */}
         <div
-          className="absolute inset-0 bg-gradient-to-t from-maroon-deep/70 via-transparent to-transparent md:bg-gradient-to-r md:from-maroon-deep md:via-maroon-deep/10 md:to-transparent"
+          className="absolute inset-0 bg-linear-to-t from-maroon-deep/70 via-transparent to-transparent md:bg-linear-to-r md:from-maroon-deep md:via-maroon-deep/10 md:to-transparent"
           aria-hidden="true"
         />
       </div>
@@ -63,7 +63,7 @@ export function CategoryPhotoGrid({ categories }: CategoryPhotoGridProps) {
           <li key={name}>
             <Link
               to={`/products?category=${encodeURIComponent(name)}`}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-paper shadow-card ring-1 ring-gold/15 transition-shadow duration-300 hover:shadow-lift focus-visible:shadow-lift"
+              className="group relative block aspect-4/5 overflow-hidden rounded-2xl bg-paper shadow-card ring-1 ring-gold/15 transition-shadow duration-300 hover:shadow-lift focus-visible:shadow-lift"
             >
               {photo ? (
                 <>
@@ -72,10 +72,10 @@ export function CategoryPhotoGrid({ categories }: CategoryPhotoGridProps) {
                     alt={`${name} from the collection`}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-silk motion-safe:group-hover:scale-[1.06]"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-1200 ease-silk motion-safe:group-hover:scale-[1.06]"
                   />
                   <div
-                    className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-onyx/85 via-onyx/35 to-transparent"
+                    className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-onyx/85 via-onyx/35 to-transparent"
                     aria-hidden="true"
                   />
                   <TileCaption name={name} designs={designs} light />
@@ -83,7 +83,7 @@ export function CategoryPhotoGrid({ categories }: CategoryPhotoGridProps) {
               ) : (
                 <>
                   <div
-                    className="absolute inset-0 bg-gradient-to-b from-gold-wash/70 via-paper to-maroon-wash/60"
+                    className="absolute inset-0 bg-linear-to-b from-gold-wash/70 via-paper to-maroon-wash/60"
                     aria-hidden="true"
                   />
                   <div className="absolute inset-0 flex items-center justify-center pb-10">

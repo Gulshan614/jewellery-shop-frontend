@@ -22,7 +22,7 @@ export function PageHeader({
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      <div className="mt-5 h-px bg-gradient-to-r from-gold/60 via-gold/20 to-transparent" aria-hidden="true" />
+      <div className="mt-5 h-px bg-linear-to-r from-gold/60 via-gold/20 to-transparent" aria-hidden="true" />
     </header>
   )
 }
@@ -58,7 +58,7 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
       {items.map(([k, v]) => (
         <div key={k} className="min-w-0">
           <dt className="text-ink-soft">{k}</dt>
-          <dd className="mt-0.5 break-words font-medium">{v}</dd>
+          <dd className="mt-0.5 wrap-break-word font-medium">{v}</dd>
         </div>
       ))}
     </dl>
@@ -329,11 +329,11 @@ export function Modal({
         e.preventDefault()
         onClose()
       }}
-      className={`modal m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-white p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-sm`}
+      className={`modal m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-white p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-xs`}
     >
       {(open || shown) && (
         <div>
-          <div className="flex items-center justify-between border-b border-line bg-gradient-to-r from-gold-wash/70 to-white px-6 py-4">
+          <div className="flex items-center justify-between border-b border-line bg-linear-to-r from-gold-wash/70 to-white px-6 py-4">
             <h2 className="text-2xl text-maroon">{view.title}</h2>
             <button className="btn-ghost btn rounded-md text-lg leading-none" onClick={onClose} aria-label="Close">
               ×

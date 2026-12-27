@@ -323,7 +323,7 @@ function ProductCard({
         }`}
       >
         <div
-          className={`tilt-3d relative flex items-center justify-center rounded-t-[15px] bg-gradient-to-br from-gold-wash via-paper to-maroon-wash h-52`}
+          className={`tilt-3d relative flex items-center justify-center rounded-t-[15px] bg-linear-to-br from-gold-wash via-paper to-maroon-wash h-52`}
         >
           {photo ? (
             <>
@@ -336,7 +336,7 @@ function ProductCard({
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-maroon-deep/45 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-maroon-deep/45 via-transparent to-transparent" />
               </div>
               <span className="tilt-pop absolute right-3 bottom-3" style={{ '--pop': '40px' } as CSSProperties}>
                 <JewelBadge category={p.category} size="sm" />

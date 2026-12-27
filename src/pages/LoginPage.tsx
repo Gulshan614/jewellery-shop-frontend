@@ -59,7 +59,7 @@ export function LoginPage() {
       <style>{KEN_BURNS_CSS}</style>
       {/* BrandMark's gold gradient comes from the first BrandMark in the DOM; keep one rendered
           off-screen so the marks still paint while the desktop panel is display:none. */}
-      <span className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden" aria-hidden="true">
+      <span className="pointer-events-none fixed left-[-9999px] top-0 h-px w-px overflow-hidden" aria-hidden="true">
         <BrandMark className="h-px w-px" />
       </span>
 
@@ -74,7 +74,7 @@ export function LoginPage() {
           className="login-kenburns absolute inset-0 h-full w-full object-cover object-[55%_38%]"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-maroon-deep via-maroon-deep/30 to-maroon-deep/50"
+          className="absolute inset-0 bg-linear-to-t from-maroon-deep via-maroon-deep/30 to-maroon-deep/50"
           aria-hidden="true"
         />
         <div
@@ -119,7 +119,7 @@ export function LoginPage() {
             className="login-kenburns absolute inset-0 h-full w-full object-cover object-[60%_52%]"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-r from-maroon-deep/90 via-maroon-deep/50 to-transparent"
+            className="absolute inset-0 bg-linear-to-r from-maroon-deep/90 via-maroon-deep/50 to-transparent"
             aria-hidden="true"
           />
           <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gold-sheen" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function LoginPage() {
               <BrandMark className="h-9 w-9" />
               <span className="font-brand text-lg font-semibold tracking-[0.12em]">Jewellery Shop</span>
             </div>
-            <p className="max-w-[14rem] font-display text-2xl font-semibold leading-tight">
+            <p className="max-w-56 font-display text-2xl font-semibold leading-tight">
               Every piece, every rate, <span className="italic text-gold-light">beautifully kept.</span>
             </p>
           </div>
@@ -138,7 +138,7 @@ export function LoginPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm" noValidate>
             <p className="mb-4 flex items-center gap-3 font-brand text-[11px] font-medium uppercase tracking-[0.3em] text-gold">
               Staff sign in
-              <span className="h-px flex-1 bg-gradient-to-r from-gold/50 to-transparent" aria-hidden="true" />
+              <span className="h-px flex-1 bg-linear-to-r from-gold/50 to-transparent" aria-hidden="true" />
             </p>
             <h1 className="text-[2.6rem] leading-tight text-maroon">Welcome back</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -195,9 +195,9 @@ export function LoginPage() {
             </button>
 
             <div className="mt-10 flex items-center gap-3" aria-hidden="true">
-              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/40" />
+              <span className="h-px flex-1 bg-linear-to-r from-transparent to-gold/40" />
               <BrandMark className="h-5 w-5" />
-              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/40" />
+              <span className="h-px flex-1 bg-linear-to-l from-transparent to-gold/40" />
             </div>
             <p className="mt-3 text-center text-xs tracking-wide text-ink-soft/80">For shop staff only.</p>
           </form>

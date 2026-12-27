@@ -378,7 +378,7 @@ function InventorySection() {
           {q.data!.items.length === 0 ? (
             <EmptyState title={lowOnly ? 'Nothing is running low' : 'No stock tracked yet'} />
           ) : (
-            <div className="max-h-[28rem] overflow-auto">
+            <div className="max-h-112 overflow-auto">
               <table className="data-table">
                 <thead className="sticky top-0 bg-white">
                   <tr>

@@ -9,8 +9,8 @@ const rupee = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimum
 
 const METAL_DOT: Record<string, string> = {
   GOLD: 'bg-gold-sheen',
-  SILVER: 'bg-gradient-to-br from-white via-[#d9d9de] to-[#9a9aa3]',
-  PLATINUM: 'bg-gradient-to-br from-white via-[#cfd6dc] to-[#7d8a95]',
+  SILVER: 'bg-linear-to-br from-white via-[#d9d9de] to-[#9a9aa3]',
+  PLATINUM: 'bg-linear-to-br from-white via-[#cfd6dc] to-[#7d8a95]',
 }
 
 /**

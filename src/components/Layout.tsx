@@ -72,7 +72,7 @@ function RateTicker() {
   const set = TICKER.map((p) => [p, data?.find((r) => r.purity === p)] as const).filter(([, r]) => r)
   if (set.length === 0) return <span className="text-sm text-white/60">Today's rates are not set yet</span>
   return (
-    <ul className="flex items-center gap-5 overflow-x-auto text-sm [scrollbar-width:none]">
+    <ul className="flex items-center gap-5 overflow-x-auto text-sm scrollbar-none">
       {set.map(([p, r]) => (
         <li key={p} className="flex shrink-0 items-baseline gap-1.5">
           <span className="text-white/65">{label(p)}</span>
@@ -149,7 +149,7 @@ export function Layout() {
 
       <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-[67px] hidden h-[calc(100vh-67px)] overflow-y-auto border-r border-line bg-white/70 backdrop-blur lg:block">
+        <aside className="sticky top-[67px] hidden h-[calc(100vh-67px)] overflow-y-auto border-r border-line bg-white/70 backdrop-blur-sm lg:block">
           {nav}
         </aside>
 

@@ -151,7 +151,7 @@ export function JewelBadge({ category, size = 'md' }: { category: string | null 
   const icon = size === 'sm' ? 'h-7 w-7' : size === 'lg' ? 'h-16 w-16' : 'h-10 w-10'
   return (
     <span
-      className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-wash via-white to-maroon-wash text-gold ring-1 ring-gold/25`}
+      className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full bg-linear-to-br from-gold-wash via-white to-maroon-wash text-gold ring-1 ring-gold/25`}
     >
       <Jewel kind={jewelFor(category)} className={icon} strokeWidth={size === 'lg' ? 1.3 : 1.6} />
     </span>
@@ -162,13 +162,13 @@ export function JewelBadge({ category, size = 'md' }: { category: string | null 
 export function Ornament({ className = '' }: { className?: string }) {
   return (
     <div className={`flex items-center gap-3 text-gold ${className}`} aria-hidden="true">
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/50 to-gold/70" />
+      <span className="h-px flex-1 bg-linear-to-r from-transparent via-gold/50 to-gold/70" />
       <svg viewBox="0 0 24 12" className="h-3 w-6" fill="currentColor">
         <path d="M12 0l4 6-4 6-4-6z" />
         <circle cx="3" cy="6" r="1.2" />
         <circle cx="21" cy="6" r="1.2" />
       </svg>
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/50 to-gold/70" />
+      <span className="h-px flex-1 bg-linear-to-l from-transparent via-gold/50 to-gold/70" />
     </div>
   )
 }

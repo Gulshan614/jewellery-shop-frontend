@@ -1,10 +1,12 @@
 # Jewellery Shop — frontend
 
 The web app for the jewellery shop management system. It talks to the Spring Boot backend in
-[`jewellery-shop-management-system`](../jewellery-shop-management-system).
+[`jewellery-shop-management-system`](https://github.com/satyamsingh1401/jewellery-shop-management-system).
 
-Built with React 19, TypeScript, Vite 6, React Router, TanStack Query, React Hook Form + Zod,
-Tailwind CSS 3 and Recharts.
+Built with React 19, TypeScript 7, Vite 8, Tailwind CSS 4, React Router, TanStack Query,
+React Hook Form + Zod, Recharts and three.js. The look follows a classic Indian jewellery
+showroom: cream, maroon and gold, a live gold-rate ticker, a 3D gold necklace on the dashboard
+and real jewellery photography.
 
 ## What it covers
 
@@ -38,7 +40,7 @@ Start the backend first. With no MySQL or Kafka, the quickest way is the in-memo
 (Java 21):
 
 ```sh
-cd ../jewellery-shop-management-system
+cd <path-to>/jewellery-shop-management-system
 ./mvnw spring-boot:test-run -Dspring-boot.run.profiles=test
 ```
 
@@ -76,6 +78,16 @@ the backend stops.
   status moves in `ORDER_STATUS_NEXT`.
 - **Invoice printing** fetches the backend's HTML invoice with the auth header and opens it in a
   new tab, where the browser's print dialog saves it as PDF.
-- **No native binaries.** `package.json` swaps `esbuild` and `rollup` for their WebAssembly builds
-  (`overrides`), and Tailwind 3 runs as plain PostCSS. This keeps the build working on locked-down
-  machines that block native Node modules. It also works the same everywhere else.
+- **Theme.** Colours, fonts and gradients are Tailwind 4 `@theme` tokens at the top of
+  `src/index.css`; shared component classes (`btn`, `panel`, `data-table`, …) are `@utility` rules
+  in the same file.
+- **3D necklace.** `src/components/three/NecklaceScene.tsx` is lazy-loaded on the dashboard, so
+  three.js (~520 kB) only downloads there. Its look and motion are named constants at the top of
+  the file. It sizes to its container, pauses offscreen and calms down under reduced motion.
+- **Motion.** `src/components/motion.tsx` exports `Tilt` (3D tilt with a gold sheen) and `Reveal`.
+  Everything respects `prefers-reduced-motion`.
+- **Photos** live in `public/images/` (Pexels License; sources in `public/images/CREDITS.md`).
+  `src/utils/photos.ts` picks a photo for each product category.
+- **TypeScript 6 and 7 side by side.** Builds and `typecheck` use native TypeScript 7 (the
+  `typescript7` alias). `typescript` stays on 6.x because typescript-eslint does not support
+  TypeScript 7 yet; move ESLint over when it does.

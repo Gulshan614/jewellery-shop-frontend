@@ -102,7 +102,7 @@ export function AuditLogsPage() {
                       <td className="whitespace-nowrap text-ink-soft">
                         {a.targetType ? `${label(a.targetType)} #${a.targetId ?? ''}` : '—'}
                       </td>
-                      <td className="max-w-md break-words text-ink-soft">{a.details || '—'}</td>
+                      <td className="max-w-md wrap-break-word text-ink-soft">{a.details || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

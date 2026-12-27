@@ -1,6 +1,492 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-maroon: #832729;
+  --color-maroon-deep: #5a1719;
+  --color-maroon-soft: #9b3a3c;
+  --color-maroon-wash: #f9eeeb;
+
+  --color-onyx: #2b1112;
+
+  --color-gold: #a87c22;
+  --color-gold-light: #e3c26f;
+  --color-gold-bright: #d4af37;
+  --color-gold-wash: #f8eed9;
+
+  --color-paper: #fdf8f3;
+
+  --color-ink: #2a1a1f;
+  --color-ink-soft: #6f6064;
+
+  --color-line: #eee2d4;
+
+  --color-ruby: #c0392b;
+  --color-ruby-wash: #fbeae8;
+
+  --color-leaf: #2e7d4f;
+  --color-leaf-wash: #e7f3ec;
+
+  --color-amber: #9a6a12;
+  --color-amber-wash: #fbf1dd;
+
+  --font-brand: Cinzel, Georgia, serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Jost Variable', system-ui, sans-serif;
+
+  --background-image-gold-sheen: linear-gradient(
+    135deg,
+    #f3dc94 0%,
+    #d4af37 45%,
+    #a87c22 100%
+  );
+  --background-image-maroon-velvet: radial-gradient(
+    130% 160% at 0% 0%,
+    #a1403f 0%,
+    #832729 40%,
+    #5a1719 100%
+  );
+  --background-image-onyx-velvet: linear-gradient(
+    180deg,
+    #832729 0%,
+    #5a1719 100%
+  );
+
+  --shadow-card:
+    0 1px 2px rgba(90, 23, 25, 0.04), 0 8px 24px -12px rgba(90, 23, 25, 0.12);
+  --shadow-lift:
+    0 2px 4px rgba(90, 23, 25, 0.06), 0 18px 40px -16px rgba(90, 23, 25, 0.28);
+  --shadow-float:
+    0 4px 10px -2px rgba(90, 23, 25, 0.1),
+    0 26px 50px -18px rgba(90, 23, 25, 0.38);
+
+  --ease-silk: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  --animate-fade-rise: fade-rise 320ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  --animate-fade-in: fade-in 240ms ease-out both;
+  --animate-scale-in: scale-in 240ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-glint: glint 1.4s ease-in-out infinite;
+
+  @keyframes fade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes glint {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.8) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1) rotate(45deg);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility input {
+  /* Form controls */
+  @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_2px_rgba(90,23,25,0.04)] placeholder:text-ink-soft/60;
+  &:focus {
+    @apply border-gold-bright outline-hidden ring-[3px] ring-gold-bright/20;
+  }
+  &:disabled {
+    @apply bg-paper text-ink-soft;
+  }
+  &[aria-invalid='true'] {
+    @apply border-ruby;
+  }
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+
+@utility btn {
+  /* Buttons */
+  @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    box-shadow 220ms ease-out,
+    filter 160ms ease-out,
+    transform 220ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  &:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+@utility btn-primary {
+  /* Filled buttons lift a hair on hover and press in on click. */
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 80ms;
+  }
+  @apply bg-maroon text-white shadow-[0_6px_16px_-8px_rgba(131,39,41,0.7)];
+  &:hover:not(:disabled) {
+    @apply bg-maroon-soft shadow-[0_10px_22px_-10px_rgba(131,39,41,0.75)];
+  }
+}
+
+@utility btn-gold {
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 80ms;
+  }
+  /* The gold button is kept for the one main action on a screen. */
+  @apply relative isolate overflow-hidden bg-gold-sheen font-semibold text-maroon-deep shadow-[0_6px_18px_-8px_rgba(168,124,34,0.9)];
+  /* A slow diagonal glint that sweeps across the gold on hover. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 250, 230, 0.7) 46%,
+      rgba(255, 255, 255, 0.9) 50%,
+      rgba(255, 250, 230, 0.7) 54%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+  }
+  &:hover:not(:disabled)::after {
+    transform: translateX(120%);
+    transition: transform 1100ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  &:hover:not(:disabled) {
+    @apply brightness-105 shadow-[0_12px_26px_-10px_rgba(168,124,34,0.95)];
+  }
+}
+
+@utility btn-danger {
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 80ms;
+  }
+  @apply bg-ruby text-white;
+  &:hover:not(:disabled) {
+    @apply bg-ruby/90;
+  }
+}
+
+@utility btn-secondary {
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 80ms;
+  }
+  @apply border border-line bg-white text-ink;
+  &:hover:not(:disabled) {
+    @apply border-gold/50 bg-gold-wash/40;
+  }
+}
+
+@utility btn-ghost {
+  @apply rounded-full px-2.5 py-1.5 text-ink-soft;
+  &:hover:not(:disabled) {
+    @apply bg-gold-wash text-maroon;
+  }
+}
+
+@utility btn-sm {
+  @apply px-3 py-1.5 text-xs;
+}
+
+@utility panel {
+  /* Surfaces */
+  @apply rounded-2xl border border-line/80 bg-white shadow-card;
+  /* Only panels you can click lift on hover: links/buttons styled as panels, or .panel-link. */
+  &a {
+    transition:
+      transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
+      box-shadow 260ms ease-out,
+      border-color 200ms ease-out;
+  }
+  & button {
+    transition:
+      transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
+      box-shadow 260ms ease-out,
+      border-color 200ms ease-out;
+  }
+  &a:hover {
+    @apply -translate-y-0.5 border-gold/40 shadow-lift;
+  }
+  & button:hover {
+    @apply -translate-y-0.5 border-gold/40 shadow-lift;
+  }
+}
+
+@utility panel-link {
+  transition:
+    transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    box-shadow 260ms ease-out,
+    border-color 200ms ease-out;
+  &:hover {
+    @apply -translate-y-0.5 border-gold/40 shadow-lift;
+  }
+}
+
+@utility tilt {
+  /* ---------- Motion layer (see components/motion.tsx) ---------- */
+
+  /* 3D tilt card. JS sets --rx/--ry/--mx/--my/--ts; CSS eases between them. */
+  --rx: 0deg;
+  --ry: 0deg;
+  --ts: 1;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))
+    scale(var(--ts));
+  transition:
+    transform 650ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    box-shadow 400ms ease-out;
+  &[data-tilting] {
+    will-change: transform;
+    transition:
+      transform 140ms ease-out,
+      box-shadow 400ms ease-out;
+  }
+  &[data-tilting] > .tilt-sheen {
+    opacity: 1;
+  }
+  &[data-tilting] .tilt-pop {
+    transform: translateZ(var(--pop, 36px));
+    transition-duration: 380ms;
+  }
+}
+
+@utility tilt-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(255, 250, 236, 0.7) 0%,
+    rgba(227, 194, 111, 0.2) 30%,
+    rgba(227, 194, 111, 0) 62%
+  );
+  opacity: 0;
+  transform: translateZ(1px);
+  transition: opacity 450ms ease-out;
+  .tilt[data-tilting] > & {
+    opacity: 1;
+  }
+}
+
+@utility tilt-3d {
+  /* Pass the 3D space down to a floating child. */
+  transform-style: preserve-3d;
+}
+
+@utility tilt-pop {
+  transform: translateZ(0);
+  transition: transform 650ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  .tilt[data-tilting] & {
+    transform: translateZ(var(--pop, 36px));
+    transition-duration: 380ms;
+  }
+}
+
+@utility reveal {
+  /* Reveal once on entering the viewport. */
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 300ms ease-out var(--reveal-delay, 0ms),
+    transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1) var(--reveal-delay, 0ms);
+  &[data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility stagger-rows {
+  /* Table rows fade in, a few at a time, when a list first renders. Opacity only: a transform
+     here would make the table's overflow-x wrapper flash a vertical scrollbar. */
+  & > tr {
+    animation: fade-in 320ms ease-out both;
+  }
+  & > tr:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  & > tr:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  & > tr:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  & > tr:nth-child(5) {
+    animation-delay: 120ms;
+  }
+  & > tr:nth-child(6) {
+    animation-delay: 150ms;
+  }
+  & > tr:nth-child(7) {
+    animation-delay: 180ms;
+  }
+  & > tr:nth-child(8) {
+    animation-delay: 210ms;
+  }
+  & > tr:nth-child(n + 9) {
+    animation-delay: 240ms;
+  }
+}
+
+@utility skeleton {
+  /* Loading placeholder: a gold light passing over ivory bars. */
+  @apply rounded-full;
+  background: linear-gradient(
+      90deg,
+      rgba(238, 226, 212, 0.7) 0%,
+      rgba(248, 238, 217, 1) 40%,
+      rgba(255, 252, 244, 1) 50%,
+      rgba(248, 238, 217, 1) 60%,
+      rgba(238, 226, 212, 0.7) 100%
+    )
+    0 0 / 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
+
+@utility text-shimmer {
+  background: linear-gradient(
+      90deg,
+      #6f6064 0%,
+      #6f6064 40%,
+      #c99a2e 50%,
+      #6f6064 60%,
+      #6f6064 100%
+    )
+    0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@utility modal {
+  /* Native <dialog>: backdrop fades, the card rises from 0.96. Closing is driven from ui.tsx. */
+  &[open] {
+    animation: dialog-in 240ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  &[open]::backdrop {
+    animation: backdrop-in 240ms ease-out;
+  }
+  &[data-closing]::backdrop {
+    animation: backdrop-out 180ms ease-in forwards;
+  }
+}
+
+@utility nav-pill {
+  /* Sidebar: one pill that glides to the active link. */
+  opacity: 0;
+  &[data-ready] {
+    transition:
+      transform 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
+      height 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
+      width 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
+      opacity 200ms ease-out;
+  }
+}
+
+@utility data-table {
+  /* Tables */
+  @apply w-full border-collapse text-left text-sm;
+  & th {
+    @apply whitespace-nowrap border-b border-line bg-paper/70 px-4 py-3 text-xs font-medium tracking-wide text-ink-soft;
+  }
+  & td {
+    @apply border-b border-line/60 px-4 py-3.5 align-middle;
+  }
+  & tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  & tbody tr[data-clickable='true'] {
+    @apply cursor-pointer transition-colors;
+  }
+  & tbody tr[data-clickable='true']:hover {
+    @apply bg-gold-wash/50;
+  }
+}
+
+@utility num {
+  @apply text-right tabular-nums;
+}
 
 @layer base {
   html {
@@ -29,7 +515,7 @@
     font-variant-numeric: lining-nums tabular-nums;
   }
   :focus-visible {
-    outline: 2px solid theme('colors.gold.bright');
+    outline: 2px solid var(--color-gold-bright);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -44,342 +530,74 @@
   }
 }
 
-@keyframes fade-rise-sm {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@layer utilities {
+  @keyframes fade-rise-sm {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  to {
-    opacity: 1;
-    transform: none;
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
   }
-}
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  to {
-    background-position: -200% 0;
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
-}
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes backdrop-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* Reduced motion: no tilt, no hover lifts, reveals show straight away. */
-@media (prefers-reduced-motion: reduce) {
-  .tilt,
-  .tilt[data-tilting],
-  .tilt-pop,
-  .tilt[data-tilting] .tilt-pop {
-    transform: none !important;
-  }
-  .tilt-sheen {
-    display: none;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-  .btn:hover,
-  .btn:active,
-  a.panel:hover,
-  button.panel:hover,
-  .panel-link:hover {
-    transform: none !important;
-  }
-}
-
-@layer components {
-  /* Form controls */
-  .input {
-    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_2px_rgba(90,23,25,0.04)] placeholder:text-ink-soft/60;
-  }
-  .input:focus {
-    @apply border-gold-bright outline-none ring-[3px] ring-gold-bright/20;
-  }
-  .input:disabled {
-    @apply bg-paper text-ink-soft;
-  }
-  .input[aria-invalid='true'] {
-    @apply border-ruby;
-  }
-  .label {
-    @apply mb-1.5 block text-sm font-medium text-ink;
+  @keyframes backdrop-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
 
-  /* Buttons */
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium;
-    transition:
-      background-color 160ms ease-out,
-      border-color 160ms ease-out,
-      color 160ms ease-out,
-      box-shadow 220ms ease-out,
-      filter 160ms ease-out,
-      transform 220ms cubic-bezier(0.22, 0.8, 0.24, 1);
-  }
-  /* Filled buttons lift a hair on hover and press in on click. */
-  .btn-primary:hover:not(:disabled),
-  .btn-gold:hover:not(:disabled),
-  .btn-danger:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-  .btn-primary:active:not(:disabled),
-  .btn-gold:active:not(:disabled),
-  .btn-danger:active:not(:disabled),
-  .btn-secondary:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
-    transition-duration: 80ms;
-  }
-  .btn:disabled {
-    @apply cursor-not-allowed opacity-50;
-  }
-  .btn-primary {
-    @apply bg-maroon text-white shadow-[0_6px_16px_-8px_rgba(131,39,41,0.7)];
-  }
-  .btn-primary:hover:not(:disabled) {
-    @apply bg-maroon-soft shadow-[0_10px_22px_-10px_rgba(131,39,41,0.75)];
-  }
-  /* The gold button is kept for the one main action on a screen. */
-  .btn-gold {
-    @apply relative isolate overflow-hidden bg-gold-sheen font-semibold text-maroon-deep shadow-[0_6px_18px_-8px_rgba(168,124,34,0.9)];
-  }
-  /* A slow diagonal glint that sweeps across the gold on hover. */
-  .btn-gold::after {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(
-      115deg,
-      transparent 30%,
-      rgba(255, 250, 230, 0.7) 46%,
-      rgba(255, 255, 255, 0.9) 50%,
-      rgba(255, 250, 230, 0.7) 54%,
-      transparent 70%
-    );
-    transform: translateX(-120%);
-  }
-  .btn-gold:hover:not(:disabled)::after {
-    transform: translateX(120%);
-    transition: transform 1100ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .btn-gold:hover:not(:disabled) {
-    @apply brightness-105 shadow-[0_12px_26px_-10px_rgba(168,124,34,0.95)];
-  }
-  .btn-secondary {
-    @apply border border-line bg-white text-ink;
-  }
-  .btn-secondary:hover:not(:disabled) {
-    @apply border-gold/50 bg-gold-wash/40;
-  }
-  .btn-danger {
-    @apply bg-ruby text-white;
-  }
-  .btn-danger:hover:not(:disabled) {
-    @apply bg-ruby/90;
-  }
-  .btn-ghost {
-    @apply rounded-full px-2.5 py-1.5 text-ink-soft;
-  }
-  .btn-ghost:hover:not(:disabled) {
-    @apply bg-gold-wash text-maroon;
-  }
-  .btn-sm {
-    @apply px-3 py-1.5 text-xs;
-  }
-
-  /* Surfaces */
-  .panel {
-    @apply rounded-2xl border border-line/80 bg-white shadow-card;
-  }
-  /* Only panels you can click lift on hover: links/buttons styled as panels, or .panel-link. */
-  a.panel,
-  button.panel,
-  .panel-link {
-    transition:
-      transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      box-shadow 260ms ease-out,
-      border-color 200ms ease-out;
-  }
-  a.panel:hover,
-  button.panel:hover,
-  .panel-link:hover {
-    @apply -translate-y-0.5 border-gold/40 shadow-lift;
-  }
-
-  /* ---------- Motion layer (see components/motion.tsx) ---------- */
-
-  /* 3D tilt card. JS sets --rx/--ry/--mx/--my/--ts; CSS eases between them. */
-  .tilt {
-    --rx: 0deg;
-    --ry: 0deg;
-    --ts: 1;
-    --mx: 50%;
-    --my: 50%;
-    position: relative;
-    transform-style: preserve-3d;
-    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--ts));
-    transition:
-      transform 650ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      box-shadow 400ms ease-out;
-  }
-  .tilt[data-tilting] {
-    will-change: transform;
-    transition:
-      transform 140ms ease-out,
-      box-shadow 400ms ease-out;
-  }
-  .tilt-sheen {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      circle at var(--mx) var(--my),
-      rgba(255, 250, 236, 0.7) 0%,
-      rgba(227, 194, 111, 0.2) 30%,
-      rgba(227, 194, 111, 0) 62%
-    );
-    opacity: 0;
-    transform: translateZ(1px);
-    transition: opacity 450ms ease-out;
-  }
-  .tilt[data-tilting] > .tilt-sheen {
-    opacity: 1;
-  }
-  /* Pass the 3D space down to a floating child. */
-  .tilt-3d {
-    transform-style: preserve-3d;
-  }
-  .tilt-pop {
-    transform: translateZ(0);
-    transition: transform 650ms cubic-bezier(0.22, 0.8, 0.24, 1);
-  }
-  .tilt[data-tilting] .tilt-pop {
-    transform: translateZ(var(--pop, 36px));
-    transition-duration: 380ms;
-  }
-
-  /* Reveal once on entering the viewport. */
-  .reveal {
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 300ms ease-out var(--reveal-delay, 0ms),
-      transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1) var(--reveal-delay, 0ms);
-  }
-  .reveal[data-revealed] {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Table rows fade in, a few at a time, when a list first renders. Opacity only: a transform
-     here would make the table's overflow-x wrapper flash a vertical scrollbar. */
-  .stagger-rows > tr {
-    animation: fade-in 320ms ease-out both;
-  }
-  .stagger-rows > tr:nth-child(2) { animation-delay: 30ms; }
-  .stagger-rows > tr:nth-child(3) { animation-delay: 60ms; }
-  .stagger-rows > tr:nth-child(4) { animation-delay: 90ms; }
-  .stagger-rows > tr:nth-child(5) { animation-delay: 120ms; }
-  .stagger-rows > tr:nth-child(6) { animation-delay: 150ms; }
-  .stagger-rows > tr:nth-child(7) { animation-delay: 180ms; }
-  .stagger-rows > tr:nth-child(8) { animation-delay: 210ms; }
-  .stagger-rows > tr:nth-child(n + 9) { animation-delay: 240ms; }
-
-  /* Loading placeholder: a gold light passing over ivory bars. */
-  .skeleton {
-    @apply rounded-full;
-    background: linear-gradient(
-        90deg,
-        rgba(238, 226, 212, 0.7) 0%,
-        rgba(248, 238, 217, 1) 40%,
-        rgba(255, 252, 244, 1) 50%,
-        rgba(248, 238, 217, 1) 60%,
-        rgba(238, 226, 212, 0.7) 100%
-      )
-      0 0 / 200% 100%;
-    animation: shimmer 1.8s linear infinite;
-  }
-  .text-shimmer {
-    background: linear-gradient(90deg, #6f6064 0%, #6f6064 40%, #c99a2e 50%, #6f6064 60%, #6f6064 100%) 0 0 / 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shimmer 2.4s linear infinite;
-  }
-
-  /* Native <dialog>: backdrop fades, the card rises from 0.96. Closing is driven from ui.tsx. */
-  dialog.modal[open] {
-    animation: dialog-in 240ms cubic-bezier(0.22, 0.8, 0.24, 1);
-  }
-  dialog.modal[open]::backdrop {
-    animation: backdrop-in 240ms ease-out;
-  }
-  dialog.modal[data-closing]::backdrop {
-    animation: backdrop-out 180ms ease-in forwards;
-  }
-
-  /* Sidebar: one pill that glides to the active link. */
-  .nav-pill {
-    opacity: 0;
-  }
-  .nav-pill[data-ready] {
-    transition:
-      transform 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      height 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      width 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      opacity 200ms ease-out;
-  }
-
-  /* Tables */
-  .data-table {
-    @apply w-full border-collapse text-left text-sm;
-  }
-  .data-table th {
-    @apply whitespace-nowrap border-b border-line bg-paper/70 px-4 py-3 text-xs font-medium tracking-wide text-ink-soft;
-  }
-  .data-table td {
-    @apply border-b border-line/60 px-4 py-3.5 align-middle;
-  }
-  .data-table tbody tr:last-child td {
-    @apply border-b-0;
-  }
-  .data-table tbody tr[data-clickable='true'] {
-    @apply cursor-pointer transition-colors;
-  }
-  .data-table tbody tr[data-clickable='true']:hover {
-    @apply bg-gold-wash/50;
-  }
-  .num {
-    @apply text-right tabular-nums;
+  /* Reduced motion: no tilt, no hover lifts, reveals show straight away. */
+  @media (prefers-reduced-motion: reduce) {
+    .tilt,
+    .tilt[data-tilting],
+    .tilt-pop,
+    .tilt[data-tilting] .tilt-pop {
+      transform: none !important;
+    }
+    .tilt-sheen {
+      display: none;
+    }
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+    .btn:hover,
+    .btn:active,
+    a.panel:hover,
+    button.panel:hover,
+    .panel-link:hover {
+      transform: none !important;
+    }
   }
 }
 

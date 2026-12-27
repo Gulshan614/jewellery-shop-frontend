@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 
@@ -14,13 +15,17 @@ export default defineConfig(({ mode }) => {
     configure: (proxy) => proxy.on('proxyReq', (req) => req.removeHeader('origin')),
   }
   return {
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
     build: {
+      // three.js (~520 kB) is its own lazily loaded chunk for the dashboard necklace.
+      chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
-          manualChunks: {
-            react: ['react', 'react-dom', 'react-router-dom'],
-            data: ['@tanstack/react-query', 'axios', 'react-hook-form', 'zod', '@hookform/resolvers'],
+          // Vite 8 bundles with Rolldown, which takes the function form.
+          manualChunks(id: string) {
+            if (/node_modules[/\\](react|react-dom|react-router|react-router-dom|scheduler)[/\\]/.test(id)) return 'react'
+            if (/node_modules[/\\](@tanstack|axios|react-hook-form|zod|@hookform)[/\\]/.test(id)) return 'data'
+            return undefined
           },
         },
       },

@@ -87,7 +87,7 @@ export function InvoicePage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th className="min-w-[13rem]">Product</th>
+                    <th className="min-w-52">Product</th>
                     <th className="num">Qty</th>
                     <th className="num">Net weight</th>
                     <th className="num">Rate / g</th>
