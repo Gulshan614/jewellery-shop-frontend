@@ -16,10 +16,10 @@ import type { SalesSummary } from '../types/api'
 import { count, dateOnly, daysAgoIso, money, moneyWhole, todayIso, weight } from '../utils/format'
 
 // Single-series charts: one validated hue each (no legend needed; the title names the series).
-const SALES_HUE = '#1d8a5f'
-const PRODUCT_HUE = '#b08a2e'
-const GRID = '#ecebe5'
-const AXIS_TEXT = '#5b6560'
+const SALES_HUE = '#a8403f'
+const PRODUCT_HUE = '#c2953a'
+const GRID = '#f1e7da'
+const AXIS_TEXT = '#6f6064'
 
 const compact = new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -106,7 +106,7 @@ function Tiles({ s }: { s: SalesSummary }) {
       {tiles.map(([k, v, sub], i) => (
         <div key={k} className={`px-4 py-4 ${i > 0 ? 'border-l border-line' : ''}`}>
           <p className="text-sm text-ink-soft">{k}</p>
-          <p className={`mt-1 ${i === 0 ? 'font-display text-2xl text-velvet' : 'text-lg font-semibold'}`}>{v}</p>
+          <p className={`mt-1 ${i === 0 ? 'font-display text-2xl text-maroon' : 'text-lg font-semibold'}`}>{v}</p>
           {sub && <p className="text-xs text-ink-soft">{sub}</p>}
         </div>
       ))}
@@ -170,7 +170,7 @@ function SalesSection({ from, to }: { from: string; to: string }) {
                     tickFormatter={(v: number) => (v >= 10_000 ? `₹${compact.format(v)}` : `₹${v}`)}
                   />
                   <Tooltip
-                    cursor={{ fill: '#f6efdc', opacity: 0.6 }}
+                    cursor={{ fill: '#f8eed9', opacity: 0.6 }}
                     content={(props) => (
                       <ChartTip
                         {...(props as TooltipContentProps<number, string>)}
@@ -269,12 +269,12 @@ function ProductSection({ from, to }: { from: string; to: string }) {
                   type="category"
                   dataKey="name"
                   width={130}
-                  tick={{ fill: '#1e2522', fontSize: 12 }}
+                  tick={{ fill: '#2a1a1f', fontSize: 12 }}
                   tickLine={false}
                   axisLine={{ stroke: GRID }}
                 />
                 <Tooltip
-                  cursor={{ fill: '#f6efdc', opacity: 0.6 }}
+                  cursor={{ fill: '#f8eed9', opacity: 0.6 }}
                   content={(props) => (
                     <ChartTip
                       {...(props as TooltipContentProps<number, string>)}
@@ -299,7 +299,7 @@ function ProductSection({ from, to }: { from: string; to: string }) {
                   maxBarSize={24}
                   label={{
                     position: 'right',
-                    fill: '#1e2522',
+                    fill: '#2a1a1f',
                     fontSize: 12,
                     formatter: (v: unknown) => moneyWhole(Number(v)),
                   }}
@@ -350,7 +350,7 @@ function InventorySection() {
       title="Stock on hand"
       actions={
         <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" className="accent-velvet" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
+          <input type="checkbox" className="accent-maroon" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
           Low stock only
         </label>
       }

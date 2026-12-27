@@ -350,7 +350,7 @@ function MetalValueCalculator() {
             <p className="text-sm text-ink-soft">
               {result.netWeight} g × {money(result.ratePerGram)}
             </p>
-            <p className="font-display text-2xl text-velvet">{money(result.metalValue)}</p>
+            <p className="font-display text-2xl text-maroon">{money(result.metalValue)}</p>
           </div>
         )}
       </form>

@@ -239,7 +239,7 @@ export function BillCalculatorPage() {
                   <Row k="Taxable amount" v={money(result.taxableAmount)} />
                   <Row k="Tax" v={money(result.tax)} />
                   <div className="flex justify-between border-t border-line pt-2">
-                    <dt className="font-display text-lg text-velvet">Grand total</dt>
+                    <dt className="font-display text-lg text-maroon">Grand total</dt>
                     <dd className="font-display text-lg">{money(result.grandTotal)}</dd>
                   </div>
                 </dl>

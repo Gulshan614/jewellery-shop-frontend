@@ -400,7 +400,7 @@ function Movements({ productId }: { productId: number }) {
   if (q.error) return <ErrorState error={q.error} onRetry={q.refetch} />
   if (!q.data?.items.length) return <EmptyState title="No stock movements yet" />
   return (
-    <div className="-mx-5 -my-4">
+    <div className="-mx-6 -my-5">
       <div className="overflow-x-auto">
         <table className="data-table">
           <thead>

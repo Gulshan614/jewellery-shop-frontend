@@ -87,7 +87,7 @@ export function InvoicePage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Product</th>
+                    <th className="min-w-[13rem]">Product</th>
                     <th className="num">Qty</th>
                     <th className="num">Net weight</th>
                     <th className="num">Rate / g</th>
@@ -123,7 +123,7 @@ export function InvoicePage() {
               <Row k="Taxable amount" v={money(inv.taxableAmount)} />
               <Row k="Tax" v={money(inv.tax)} />
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-display text-velvet">Grand total</dt>
+                <dt className="font-display text-maroon">Grand total</dt>
                 <dd className="font-semibold">{money(inv.grandTotal)}</dd>
               </div>
             </dl>
@@ -186,7 +186,7 @@ export function InvoicePage() {
               <Row k="Received" v={money(received)} />
               {pending > 0 && <Row k="Awaiting confirmation" v={money(pending)} />}
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-display text-velvet">Still due</dt>
+                <dt className="font-display text-maroon">Still due</dt>
                 <dd className={`font-semibold ${due > 0 ? 'text-ruby' : 'text-leaf'}`}>{money(due)}</dd>
               </div>
             </dl>
@@ -227,7 +227,7 @@ function round2(n: number) {
 }
 
 function RecordPayment({ invoice, due }: { invoice: Invoice; due: number }) {
-  const [amount, setAmount] = useState(String(due))
+  const [amount, setAmount] = useState(due.toFixed(2))
   const [method, setMethod] = useState<PaymentMethod>('CASH')
   const [reference, setReference] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
@@ -257,7 +257,7 @@ function RecordPayment({ invoice, due }: { invoice: Invoice; due: number }) {
         record.mutate(undefined)
       }}
     >
-      <h3 className="text-base text-velvet">Take payment</h3>
+      <h3 className="text-base text-maroon">Take payment</h3>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="pay-amount" className="label">

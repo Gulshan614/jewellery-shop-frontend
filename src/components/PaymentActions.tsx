@@ -95,7 +95,7 @@ export function PaymentActions({ payment }: { payment: Payment }) {
 }
 
 function RefundForm({ payment, max, onDone }: { payment: Payment; max: number; onDone: () => void }) {
-  const [amount, setAmount] = useState(String(max))
+  const [amount, setAmount] = useState(max.toFixed(2))
   const [reason, setReason] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
   const refund = useAction(

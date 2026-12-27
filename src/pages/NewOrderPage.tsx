@@ -162,7 +162,7 @@ export function NewOrderPage() {
                       {matches.length === 0 ? (
                         <li className="px-3 py-2 text-sm text-ink-soft">
                           No active customer found.{' '}
-                          <Link to="/customers" className="text-velvet underline">
+                          <Link to="/customers" className="text-maroon underline">
                             Add a customer
                           </Link>
                         </li>

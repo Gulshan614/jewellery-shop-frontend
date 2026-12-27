@@ -14,12 +14,15 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="text-3xl leading-tight text-velvet">{title}</h1>
-        {description && <p className="mt-1 max-w-[70ch] text-sm text-ink-soft">{description}</p>}
+    <header className="mb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-4xl leading-tight text-maroon">{title}</h1>
+          {description && <div className="mt-1.5 max-w-[70ch] text-[0.94rem] text-ink-soft">{description}</div>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      <div className="mt-5 h-px bg-gradient-to-r from-gold/60 via-gold/20 to-transparent" aria-hidden="true" />
     </header>
   )
 }
@@ -38,8 +41,8 @@ export function Section({
   return (
     <section className={`panel ${className}`}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          {title && <h2 className="text-lg text-velvet">{title}</h2>}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
+          {title && <h2 className="text-[1.35rem] leading-tight text-maroon">{title}</h2>}
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
@@ -51,7 +54,7 @@ export function Section({
 /** Label / value pairs for detail views. */
 export function Facts({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 p-4 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-2">
       {items.map(([k, v]) => (
         <div key={k} className="min-w-0">
           <dt className="text-ink-soft">{k}</dt>
@@ -75,8 +78,14 @@ export function Spinner({ label: text = 'Loading…' }: { label?: string }) {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="px-6 py-12 text-center">
-      <p className="font-display text-lg text-velvet">{title}</p>
+    <div className="px-6 py-14 text-center">
+      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold-wash text-gold ring-1 ring-gold/25">
+        <svg viewBox="0 0 64 64" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+          <path d="M18 24l7-9h14l7 9-14 26z" />
+          <path d="M18 24h28M25 15l7 9 7-9M32 24v26" opacity=".6" />
+        </svg>
+      </span>
+      <p className="font-display text-xl font-semibold text-maroon">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-[50ch] text-sm text-ink-soft">{children}</div>}
     </div>
   )
@@ -84,7 +93,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
-    <div className="m-4 rounded-md border border-ruby/30 bg-ruby-wash px-4 py-3 text-sm text-ruby" role="alert">
+    <div className="m-4 rounded-xl border border-ruby/30 bg-ruby-wash px-4 py-3 text-sm text-ruby" role="alert">
       <p>{errorMessage(error)}</p>
       {onRetry && (
         <button className="btn btn-secondary btn-sm mt-2" onClick={onRetry}>
@@ -97,15 +106,15 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 // ---------- Status badges ----------
 
-type Tone = 'neutral' | 'gold' | 'leaf' | 'ruby' | 'amber' | 'velvet'
+type Tone = 'neutral' | 'gold' | 'leaf' | 'ruby' | 'amber' | 'maroon'
 
 const TONES: Record<Tone, string> = {
   neutral: 'bg-paper text-ink-soft border-line',
-  gold: 'bg-gold-wash text-[#6d531a] border-gold/30',
+  gold: 'bg-gold-wash text-[#7a5a14] border-gold/30',
   leaf: 'bg-leaf-wash text-leaf border-leaf/25',
   ruby: 'bg-ruby-wash text-ruby border-ruby/25',
   amber: 'bg-amber-wash text-amber border-amber/25',
-  velvet: 'bg-velvet text-white border-velvet',
+  maroon: 'bg-maroon text-white border-maroon',
 }
 
 const STATUS_TONE: Record<string, Tone> = {
@@ -114,7 +123,7 @@ const STATUS_TONE: Record<string, Tone> = {
   IN_PROGRESS: 'gold',
   READY_FOR_BILLING: 'gold',
   COMPLETED: 'leaf',
-  DELIVERED: 'velvet',
+  DELIVERED: 'maroon',
   CANCELLED: 'neutral',
   REJECTED: 'ruby',
   UNPAID: 'amber',
@@ -131,7 +140,7 @@ const STATUS_TONE: Record<string, Tone> = {
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${TONES[tone]}`}
     >
       {children}
     </span>
@@ -162,7 +171,7 @@ export function Pagination({
 }) {
   if (totalElements === 0) return null
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-sm text-ink-soft">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-sm text-ink-soft">
       <span>
         Page {page + 1} of {Math.max(1, totalPages)} · {totalElements} total
       </span>
@@ -257,17 +266,17 @@ export function Modal({
         e.preventDefault()
         onClose()
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-lg border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-velvet-deep/50`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-white p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-sm`}
     >
       {open && (
         <div>
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <h2 className="text-xl text-velvet">{title}</h2>
+          <div className="flex items-center justify-between border-b border-line bg-gradient-to-r from-gold-wash/70 to-white px-6 py-4">
+            <h2 className="text-2xl text-maroon">{title}</h2>
             <button className="btn-ghost btn rounded-md text-lg leading-none" onClick={onClose} aria-label="Close">
               ×
             </button>
           </div>
-          <div className="max-h-[75vh] overflow-y-auto px-5 py-4">{children}</div>
+          <div className="max-h-[75vh] overflow-y-auto px-6 py-5">{children}</div>
         </div>
       )}
     </dialog>
@@ -348,7 +357,7 @@ export function Tabs<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-            value === o.value ? 'border-gold text-velvet' : 'border-transparent text-ink-soft hover:text-ink'
+            value === o.value ? 'border-gold text-maroon' : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           {o.label}

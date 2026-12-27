@@ -1,11 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { LayoutGrid, List } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
-import { productsApi } from '../api/catalog'
+import { metalRatesApi, productsApi } from '../api/catalog'
 import { useAuth } from '../auth/AuthContext'
 import { AdminOnly } from '../auth/guards'
+import { JewelBadge } from '../components/Jewel'
 import {
   ActiveBadge,
   ConfirmDialog,
@@ -20,7 +23,7 @@ import {
   Section,
   Spinner,
 } from '../components/ui'
-import type { Product, ProductSearch } from '../types/api'
+import type { MetalRate, Product, ProductSearch } from '../types/api'
 import {
   MAKING_CHARGE_TYPES,
   METAL_TYPES,
@@ -30,7 +33,7 @@ import {
   type MetalType,
   type Purity,
 } from '../types/enums'
-import { makingChargeText, weight } from '../utils/format'
+import { makingChargeText, moneyWhole, weight } from '../utils/format'
 import { applyServerErrors } from '../utils/forms'
 import { useAction } from '../utils/hooks'
 
@@ -39,9 +42,11 @@ const purityFor = (metal: MetalType | '' | undefined) =>
 
 export function ProductsPage() {
   const { isAdmin } = useAuth()
+  const [params] = useSearchParams()
+  const [view, setView] = useState<'grid' | 'table'>('grid')
   const [search, setSearch] = useState<ProductSearch>({
     keyword: '',
-    category: '',
+    category: params.get('category') ?? '',
     metalType: '',
     purity: '',
     active: isAdmin ? '' : true,
@@ -59,6 +64,13 @@ export function ProductsPage() {
     placeholderData: keepPreviousData,
   })
 
+  const rates = useQuery({ queryKey: ['metal-rates', 'current'], queryFn: metalRatesApi.currentAll })
+  const rateByPurity = useMemo(() => {
+    const m = new Map<Purity, MetalRate>()
+    for (const r of rates.data ?? []) m.set(r.purity, r)
+    return m
+  }, [rates.data])
+
   const toggle = useAction((p: Product) => productsApi.setActive(p.id, !p.active), {
     success: (p) => `${p.name} is now ${p.active ? 'on sale' : 'off sale'}`,
     invalidate: [['products']],
@@ -73,11 +85,32 @@ export function ProductsPage() {
         title="Products"
         description="Every design the shop sells. Prices are worked out from weight, purity and making charge when an order is placed."
         actions={
-          <AdminOnly>
-            <button className="btn btn-primary" onClick={() => setEditing('new')}>
-              Add product
-            </button>
-          </AdminOnly>
+          <>
+            <div className="flex rounded-full border border-line bg-white p-1" role="group" aria-label="View">
+              {(
+                [
+                  ['grid', LayoutGrid, 'Cards'],
+                  ['table', List, 'Table'],
+                ] as const
+              ).map(([v, Icon, text]) => (
+                <button
+                  key={v}
+                  onClick={() => setView(v)}
+                  aria-pressed={view === v}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
+                    view === v ? 'bg-maroon text-white' : 'text-ink-soft hover:text-maroon'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" /> {text}
+                </button>
+              ))}
+            </div>
+            <AdminOnly>
+              <button className="btn btn-primary" onClick={() => setEditing('new')}>
+                Add product
+              </button>
+            </AdminOnly>
+          </>
         }
       />
 
@@ -147,6 +180,20 @@ export function ProductsPage() {
           <ErrorState error={products.error} onRetry={products.refetch} />
         ) : products.data && products.data.items.length > 0 ? (
           <>
+            {view === 'grid' ? (
+              <ul className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {products.data.items.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    rate={rateByPurity.get(p.purity)}
+                    isAdmin={isAdmin}
+                    onEdit={() => setEditing(p)}
+                    onToggle={() => setToggling(p)}
+                  />
+                ))}
+              </ul>
+            ) : (
             <div className="overflow-x-auto">
               <table className="data-table">
                 <thead>
@@ -167,7 +214,12 @@ export function ProductsPage() {
                   {products.data.items.map((p) => (
                     <tr key={p.id}>
                       <td className="whitespace-nowrap text-ink-soft">{p.sku}</td>
-                      <td className="font-medium">{p.name}</td>
+                      <td>
+                        <span className="flex items-center gap-3">
+                          <JewelBadge category={p.category} size="sm" />
+                          <span className="font-medium">{p.name}</span>
+                        </span>
+                      </td>
                       <td>{p.category}</td>
                       <td className="whitespace-nowrap">{label(p.purity)}</td>
                       <td className="num">{weight(p.grossWeight)}</td>
@@ -192,6 +244,7 @@ export function ProductsPage() {
                 </tbody>
               </table>
             </div>
+            )}
             <Pagination {...products.data} onChange={(page) => setSearch((s) => ({ ...s, page }))} />
           </>
         ) : (
@@ -227,6 +280,81 @@ export function ProductsPage() {
         onClose={() => setToggling(null)}
       />
     </>
+  )
+}
+
+/** Rough price before tax at today's rate; the order sets the exact price. */
+function estimate(p: Product, rate?: MetalRate): number | null {
+  if (!rate) return null
+  const metal = p.netWeight * rate.ratePerGram
+  const making =
+    p.makingChargeType === 'PER_GRAM'
+      ? p.netWeight * p.makingChargeValue
+      : p.makingChargeType === 'PERCENTAGE'
+        ? (metal * p.makingChargeValue) / 100
+        : p.makingChargeValue
+  return metal + making
+}
+
+function ProductCard({
+  product: p,
+  rate,
+  isAdmin,
+  onEdit,
+  onToggle,
+}: {
+  product: Product
+  rate?: MetalRate
+  isAdmin: boolean
+  onEdit: () => void
+  onToggle: () => void
+}) {
+  const price = estimate(p, rate)
+  return (
+    <li
+      className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift ${
+        p.active ? '' : 'opacity-70'
+      }`}
+    >
+      <div className="relative flex h-40 items-center justify-center bg-gradient-to-br from-gold-wash via-paper to-maroon-wash">
+        <JewelBadge category={p.category} size="lg" />
+        <span className="absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-maroon ring-1 ring-gold/25">
+          {label(p.purity)}
+        </span>
+        {!p.active && (
+          <span className="absolute top-3 right-3 rounded-full bg-ink/75 px-2.5 py-0.5 text-xs text-white">Off sale</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs tracking-wide text-ink-soft">
+          {p.category} · {p.sku}
+        </p>
+        <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-ink">{p.name}</h3>
+        <p className="mt-2 text-sm text-ink-soft">
+          Net {weight(p.netWeight)}
+          {p.stoneWeight > 0 && <> · stones {weight(p.stoneWeight)}</>}
+        </p>
+        <p className="pb-4 text-sm text-ink-soft">Making {makingChargeText(p.makingChargeType, p.makingChargeValue)}</p>
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
+          <div>
+            <p className="text-xs text-ink-soft">{price !== null ? 'About, before tax' : 'Price'}</p>
+            <p className="font-display text-2xl font-semibold text-maroon">
+              {price !== null ? moneyWhole(price) : <span className="text-base italic text-ink-soft">rate not set</span>}
+            </p>
+          </div>
+          {isAdmin && (
+            <div className="flex gap-1">
+              <button className="btn btn-ghost btn-sm" onClick={onEdit}>
+                Edit
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={onToggle}>
+                {p.active ? 'Off sale' : 'On sale'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </li>
   )
 }
 

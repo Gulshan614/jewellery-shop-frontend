@@ -1,17 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
 import { metalRatesApi } from '../api/catalog'
 import type { MetalRate } from '../types/api'
-import { PURITIES, label, type Purity } from '../types/enums'
+import { PURITIES, PURITY_METAL, label, type Purity } from '../types/enums'
 import { dateTime } from '../utils/format'
 import { ErrorState, Spinner } from './ui'
 
 const rupee = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 })
 
+const METAL_DOT: Record<string, string> = {
+  GOLD: 'bg-gold-sheen',
+  SILVER: 'bg-gradient-to-br from-white via-[#d9d9de] to-[#9a9aa3]',
+  PLATINUM: 'bg-gradient-to-br from-white via-[#cfd6dc] to-[#7d8a95]',
+}
+
 /**
- * The shop's rate board: the per-gram price for each purity, styled after the
- * rate display a jeweller keeps behind the counter.
+ * The shop's rate board: the per-gram price for each purity, presented like the
+ * rate display behind a showroom counter.
  */
-export function RateBoard({ compact = false }: { compact?: boolean }) {
+export function RateBoard({ embedded = false }: { embedded?: boolean }) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['metal-rates', 'current'],
     queryFn: metalRatesApi.currentAll,
@@ -28,26 +34,34 @@ export function RateBoard({ compact = false }: { compact?: boolean }) {
   )
 
   return (
-    <div className="overflow-hidden rounded-lg bg-velvet text-white">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold-light/25 px-5 py-3">
-        <h2 className="font-display text-xl text-gold-light">Today's rates</h2>
-        <p className="text-xs text-white/55">
-          {latest ? `Per gram, in rupees · last set ${dateTime(latest)}` : 'Per gram, in rupees'}
+    <div
+      className={`relative overflow-hidden rounded-2xl text-white ${
+        embedded ? 'bg-white/5 ring-1 ring-gold-light/25' : 'bg-maroon-velvet shadow-lift'
+      }`}
+    >
+      {!embedded && <div className="absolute inset-x-0 top-0 h-[3px] bg-gold-sheen" aria-hidden="true" />}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-6 pt-5 pb-3">
+        <h2 className="font-display text-2xl font-semibold text-gold-light">Today's rates</h2>
+        <p className="text-xs text-white/60">
+          {latest ? `Per gram · last set ${dateTime(latest)}` : 'Per gram, in rupees'}
         </p>
       </div>
-      <ul className={`grid grid-cols-2 sm:grid-cols-3 ${compact ? 'lg:grid-cols-5' : 'xl:grid-cols-5'}`}>
+      <ul className="grid grid-cols-2 gap-px bg-gold-light/10 sm:grid-cols-3 lg:grid-cols-5">
         {PURITIES.map((p) => {
           const rate = byPurity.get(p)
           return (
-            <li key={p} className="border-gold-light/15 px-5 py-4 [&:not(:last-child)]:border-r">
-              <p className="text-sm text-white/65">{label(p)}</p>
+            <li key={p} className={`px-6 py-5 ${embedded ? 'bg-maroon-deep/40' : 'bg-maroon-deep/30'}`}>
+              <p className="flex items-center gap-2 text-sm text-white/75">
+                <span className={`h-2.5 w-2.5 rounded-full ${METAL_DOT[PURITY_METAL[p]]}`} aria-hidden="true" />
+                {label(p)}
+              </p>
               {rate ? (
-                <p className="mt-1 font-display text-3xl leading-none tracking-wide text-white">
-                  <span className="mr-0.5 text-lg text-gold-light">₹</span>
+                <p className="mt-2 font-brand text-[1.7rem] font-semibold leading-none tracking-wide text-gold-light">
+                  <span className="mr-1 align-top text-base text-gold-light/80">₹</span>
                   {rupee.format(rate.ratePerGram)}
                 </p>
               ) : (
-                <p className="mt-2 text-sm text-white/45">Not set</p>
+                <p className="mt-3 text-sm italic text-white/45">Not set today</p>
               )}
             </li>
           )

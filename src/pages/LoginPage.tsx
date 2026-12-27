@@ -5,6 +5,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
+import { BrandMark, Jewel } from '../components/Jewel'
 
 const schema = z.object({
   email: z.email('Enter a valid email address').max(150),
@@ -37,40 +38,46 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-velvet lg:grid-cols-[1.1fr_1fr]">
-      <div className="hidden flex-col justify-between p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <svg viewBox="0 0 32 32" className="h-10 w-10" aria-hidden="true">
-            <path d="M16 6l8 7-8 13-8-13z" fill="none" stroke="#D9B65C" strokeWidth="1.6" strokeLinejoin="round" />
-            <path d="M8 13h16M12.5 13L16 26l3.5-13M12.5 13L16 6l3.5 7" fill="none" stroke="#D9B65C" strokeWidth="1" />
-          </svg>
-          <span className="font-display text-2xl">Jewellery Shop</span>
+    <div className="grid min-h-screen bg-paper lg:grid-cols-[1.15fr_1fr]">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-maroon-velvet p-12 text-white lg:flex">
+        <div className="absolute inset-y-0 right-0 w-[3px] bg-gold-sheen" aria-hidden="true" />
+        <div className="relative flex items-center gap-3">
+          <BrandMark className="h-11 w-11" />
+          <span className="font-brand text-2xl font-semibold tracking-[0.14em]">Jewellery Shop</span>
         </div>
-        <div className="max-w-md">
-          <p className="font-display text-5xl leading-[1.1] text-white">
-            Rates, stock and bills for the counter.
+        <div className="relative">
+          <div className="mb-10 flex items-end gap-5 text-gold-light">
+            <Jewel kind="necklace" className="h-24 w-24" strokeWidth={1.1} />
+            <Jewel kind="ring" className="h-16 w-16" strokeWidth={1.2} />
+            <Jewel kind="earrings" className="h-20 w-20" strokeWidth={1.1} />
+            <Jewel kind="bangle" className="h-16 w-16" strokeWidth={1.2} />
+          </div>
+          <p className="max-w-md font-display text-5xl font-semibold leading-[1.08] text-white">
+            Every piece, every rate, <span className="italic text-gold-light">beautifully kept.</span>
           </p>
-          <p className="mt-5 text-white/65">
-            Set the day's gold and silver rates, sell from live stock, and bill customers with making
-            charges and tax worked out for you.
+          <p className="mt-5 max-w-md text-white/70">
+            Set the day's gold and silver rates, sell from live stock, and bill customers with making charges and
+            tax worked out for you.
           </p>
         </div>
-        <p className="text-sm text-white/40">For shop staff only.</p>
+        <p className="relative text-sm text-white/45">For shop staff only.</p>
       </div>
 
       <div className="flex items-center justify-center p-4 sm:p-8">
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="w-full max-w-sm rounded-lg bg-white p-8 shadow-2xl shadow-black/20"
-          noValidate
-        >
-          <h1 className="text-3xl text-velvet">Sign in</h1>
+        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm" noValidate>
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <span className="rounded-full bg-maroon p-1.5">
+              <BrandMark className="h-8 w-8" />
+            </span>
+            <span className="font-brand text-xl font-semibold tracking-[0.12em] text-maroon">Jewellery Shop</span>
+          </div>
+          <h1 className="text-4xl text-maroon">Welcome back</h1>
           <p className="mt-1 text-sm text-ink-soft">Use the email and password your shop admin gave you.</p>
 
           {(formError || signedOutReason) && (
             <p
               className={`mt-5 rounded-md px-3 py-2 text-sm ${
-                formError ? 'bg-ruby-wash text-ruby' : 'bg-gold-wash text-[#6d531a]'
+                formError ? 'bg-ruby-wash text-ruby' : 'bg-gold-wash text-[#7a5a14]'
               }`}
               role="alert"
             >
@@ -108,7 +115,7 @@ export function LoginPage() {
               {errors.password && <p className="mt-1 text-xs text-ruby">{errors.password.message}</p>}
             </div>
           </div>
-          <button type="submit" className="btn btn-primary mt-6 w-full py-2.5" disabled={isSubmitting}>
+          <button type="submit" className="btn btn-primary mt-8 w-full py-3 text-base" disabled={isSubmitting}>
             {isSubmitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

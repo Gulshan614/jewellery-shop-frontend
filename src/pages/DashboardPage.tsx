@@ -1,13 +1,16 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
+import { ArrowUpRight, ClipboardList, Receipt, Tag, TrendingUp, Undo2, type LucideIcon } from 'lucide-react'
+import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { reportsApi } from '../api/admin'
 import { inventoryApi, productsApi } from '../api/catalog'
 import { ordersApi, paymentsApi } from '../api/sales'
 import { useAuth } from '../auth/AuthContext'
+import { JewelBadge, Ornament } from '../components/Jewel'
 import { RateBoard } from '../components/RateBoard'
 import { EmptyState, ErrorState, Section, Spinner, StatusBadge } from '../components/ui'
 import { count, dateTime, money, todayIso } from '../utils/format'
-import { useCustomers } from '../utils/hooks'
+import { useActiveProducts, useCustomers } from '../utils/hooks'
 
 function greeting() {
   const h = new Date().getHours()
@@ -16,32 +19,40 @@ function greeting() {
 
 export function DashboardPage() {
   const { session, isAdmin } = useAuth()
-  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-ink-soft">{today}</p>
-          <h1 className="text-3xl text-velvet">
-            {greeting()}, {session?.name.split(' ')[0]}
-          </h1>
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-maroon-velvet px-6 pt-8 pb-6 text-white shadow-lift sm:px-10">
+        <HeroPattern />
+        <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="text-sm tracking-wide text-gold-light/90">{today}</p>
+            <h1 className="mt-1 font-display text-4xl font-semibold text-white sm:text-5xl">
+              {greeting()}, <span className="italic text-gold-light">{session?.name.split(' ')[0]}</span>
+            </h1>
+            <p className="mt-2 max-w-md text-white/70">Here is how the counter looks today.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/customers" className="btn border border-white/30 text-white hover:bg-white/10">
+              Find customer
+            </Link>
+            <Link to="/orders/new" className="btn btn-gold px-6">
+              New order
+            </Link>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Link to="/customers" className="btn btn-secondary">
-            Find customer
-          </Link>
-          <Link to="/orders/new" className="btn btn-primary">
-            New order
-          </Link>
+        <div className="relative mt-8">
+          <RateBoard embedded />
         </div>
-      </header>
-
-      <RateBoard compact />
+      </section>
 
       {isAdmin && <TodaySales />}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <Collection />
+
+      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <RecentOrders />
         <div className="space-y-6">
           <PendingPayments />
@@ -52,25 +63,130 @@ export function DashboardPage() {
   )
 }
 
+/** Faint gold rings and petals in the hero corner. Decorative only. */
+function HeroPattern() {
+  return (
+    <svg
+      viewBox="0 0 400 400"
+      className="pointer-events-none absolute -top-24 -right-24 h-[26rem] w-[26rem] text-gold-light opacity-[0.12]"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      {[180, 150, 120, 90, 60].map((r) => (
+        <circle key={r} cx="200" cy="200" r={r} strokeWidth="1" />
+      ))}
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * Math.PI * 2
+        return (
+          <path
+            key={i}
+            d={`M${200 + Math.cos(a) * 60} ${200 + Math.sin(a) * 60} Q ${200 + Math.cos(a + 0.2) * 130} ${200 + Math.sin(a + 0.2) * 130} ${200 + Math.cos(a) * 180} ${200 + Math.sin(a) * 180}`}
+            strokeWidth="0.8"
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
+function StatCard({
+  icon: Icon,
+  label: text,
+  value,
+  hint,
+  featured,
+}: {
+  icon: LucideIcon
+  label: string
+  value: string
+  hint?: string
+  featured?: boolean
+}) {
+  return (
+    <div className="panel flex items-start gap-4 p-5">
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+          featured ? 'bg-gold-sheen text-maroon-deep' : 'bg-gold-wash text-gold ring-1 ring-gold/25'
+        }`}
+      >
+        <Icon className="h-5 w-5" strokeWidth={1.7} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm text-ink-soft">{text}</p>
+        <p className={`mt-0.5 truncate ${featured ? 'font-display text-3xl font-semibold text-maroon' : 'text-xl font-semibold'}`}>
+          {value}
+        </p>
+        {hint && <p className="text-xs text-ink-soft">{hint}</p>}
+      </div>
+    </div>
+  )
+}
+
 function TodaySales() {
   const q = useQuery({ queryKey: ['reports', 'daily', todayIso()], queryFn: () => reportsApi.dailySales(todayIso()) })
   if (q.isLoading || q.error || !q.data) return null
   const s = q.data.summary
-  const items: [string, string][] = [
-    ['Sales today', money(s.netAmount)],
-    ['Orders today', count(s.orderCount)],
-    ['Discounts', money(s.discountAmount)],
-    ['Refunds', money(s.refundedAmount)],
-  ]
   return (
-    <div className="panel mt-6 grid grid-cols-2 md:grid-cols-4">
-      {items.map(([k, v], i) => (
-        <div key={k} className={`px-5 py-4 ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t md:border-t-0' : ''} border-line md:border-l md:first:border-l-0`}>
-          <p className="text-sm text-ink-soft">{k}</p>
-          <p className={`mt-1 ${i === 0 ? 'font-display text-2xl text-velvet' : 'text-lg font-semibold'}`}>{v}</p>
-        </div>
-      ))}
+    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard icon={TrendingUp} label="Sales today" value={money(s.netAmount)} hint="After refunds" featured />
+      <StatCard
+        icon={ClipboardList}
+        label="Orders today"
+        value={count(s.orderCount)}
+        hint={s.cancelledCount ? `${s.cancelledCount} cancelled` : undefined}
+      />
+      <StatCard icon={Tag} label="Discounts given" value={money(s.discountAmount)} />
+      <StatCard
+        icon={Undo2}
+        label="Refunds"
+        value={money(s.refundedAmount)}
+        hint={s.refundedCount ? `${s.refundedCount} orders` : undefined}
+      />
     </div>
+  )
+}
+
+/** Round category tiles built from the active products, like a showroom's "shop by category". */
+function Collection() {
+  const products = useActiveProducts()
+  const categories = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const p of products.data ?? []) m.set(p.category, (m.get(p.category) ?? 0) + 1)
+    return Array.from(m.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+  }, [products.data])
+
+  if (products.isLoading || categories.length === 0) return null
+  return (
+    <section className="mt-12">
+      <div className="text-center">
+        <h2 className="font-display text-3xl font-semibold text-maroon">Browse the collection</h2>
+        <p className="mt-1 text-sm text-ink-soft">Pieces on sale right now, by category</p>
+        <Ornament className="mx-auto mt-3 max-w-xs" />
+      </div>
+      <ul className="mx-auto mt-7 grid max-w-5xl grid-cols-2 justify-items-center gap-6 sm:grid-cols-4 lg:grid-cols-8">
+        {categories.map(([category, n]) => (
+          <li key={category}>
+            <Link
+              to={`/products?category=${encodeURIComponent(category)}`}
+              className="group flex w-28 flex-col items-center text-center"
+            >
+              <span className="rounded-full p-1 ring-1 ring-gold/30 transition group-hover:ring-2 group-hover:ring-gold-bright">
+                <JewelBadge category={category} size="lg" />
+              </span>
+              <span className="mt-3 font-display text-lg font-semibold leading-tight text-ink group-hover:text-maroon">
+                {category}
+              </span>
+              <span className="text-xs text-ink-soft">
+                {n} design{n > 1 ? 's' : ''}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -82,8 +198,8 @@ function RecentOrders() {
     <Section
       title="Latest orders"
       actions={
-        <Link to="/orders" className="text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline">
-          All orders
+        <Link to="/orders" className="inline-flex items-center gap-1 text-sm text-maroon underline-offset-4 hover:underline">
+          All orders <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       }
     >
@@ -94,29 +210,34 @@ function RecentOrders() {
       ) : !q.data?.items.length ? (
         <EmptyState title="No orders yet">Start the first order from a customer.</EmptyState>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <tbody>
-              {q.data.items.map((o) => (
-                <tr key={o.id} data-clickable="true" onClick={() => navigate(`/orders/${o.id}`)}>
-                  <td>
-                    <p className="font-medium">{customers.byId.get(o.customerId)?.name ?? `Customer #${o.customerId}`}</p>
-                    <p className="text-xs text-ink-soft">
+        <ul className="divide-y divide-line/70">
+          {q.data.items.map((o) => {
+            const name = customers.byId.get(o.customerId)?.name ?? `Customer #${o.customerId}`
+            return (
+              <li key={o.id}>
+                <button
+                  onClick={() => navigate(`/orders/${o.id}`)}
+                  className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition-colors hover:bg-gold-wash/40"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon-wash font-display text-lg font-semibold text-maroon">
+                    {name.charAt(0)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{name}</span>
+                    <span className="block truncate text-xs text-ink-soft">
                       {o.orderNumber} · {dateTime(o.createdAt)}
-                    </p>
-                  </td>
-                  <td>
+                    </span>
+                  </span>
+                  <span className="hidden gap-1.5 sm:flex">
                     <StatusBadge value={o.orderStatus} />
-                  </td>
-                  <td className="hidden sm:table-cell">
                     <StatusBadge value={o.paymentStatus} />
-                  </td>
-                  <td className="num font-medium">{money(o.totalAmount)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </span>
+                  <span className="w-28 text-right font-semibold tabular-nums">{money(o.totalAmount)}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       )}
     </Section>
   )
@@ -133,16 +254,19 @@ function PendingPayments() {
       ) : q.error ? (
         <ErrorState error={q.error} onRetry={q.refetch} />
       ) : list.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-ink-soft">Nothing waiting. Every recorded payment is settled.</p>
+        <div className="flex items-center gap-3 px-5 py-5 text-sm text-ink-soft">
+          <Receipt className="h-5 w-5 text-leaf" strokeWidth={1.6} />
+          Nothing waiting. Every recorded payment is settled.
+        </div>
       ) : (
-        <div className="flex items-center justify-between gap-4 px-4 py-4">
+        <div className="flex items-center justify-between gap-4 px-5 py-5">
           <div>
-            <p className="text-lg font-semibold">{money(total)}</p>
+            <p className="font-display text-2xl font-semibold text-maroon">{money(total)}</p>
             <p className="text-sm text-ink-soft">
               {list.length} payment{list.length > 1 ? 's' : ''} recorded but not confirmed
             </p>
           </div>
-          <Link to="/payments" className="btn btn-secondary btn-sm">
+          <Link to="/payments" className="btn btn-primary btn-sm">
             Review
           </Link>
         </div>
@@ -154,15 +278,19 @@ function PendingPayments() {
 function LowStock() {
   const q = useQuery({ queryKey: ['inventory', 'low-stock'], queryFn: inventoryApi.lowStock })
   const top = (q.data ?? []).slice(0, 6)
-  const names = useQueries({
-    queries: top.map((i) => ({ queryKey: ['products', i.productId], queryFn: () => productsApi.get(i.productId), staleTime: 60_000 })),
+  const products = useQueries({
+    queries: top.map((i) => ({
+      queryKey: ['products', i.productId],
+      queryFn: () => productsApi.get(i.productId),
+      staleTime: 60_000,
+    })),
   })
   return (
     <Section
       title="Running low"
       actions={
-        <Link to="/inventory" className="text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline">
-          Inventory
+        <Link to="/inventory" className="inline-flex items-center gap-1 text-sm text-maroon underline-offset-4 hover:underline">
+          Inventory <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       }
     >
@@ -171,18 +299,21 @@ function LowStock() {
       ) : q.error ? (
         <ErrorState error={q.error} onRetry={q.refetch} />
       ) : top.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-ink-soft">All tracked products are above their reorder level.</p>
+        <p className="px-5 py-5 text-sm text-ink-soft">All tracked products are above their reorder level.</p>
       ) : (
-        <ul className="divide-y divide-line">
-          {top.map((inv, i) => (
-            <li key={inv.productId} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-              <span className="min-w-0 truncate">{names[i]?.data?.name ?? `Product #${inv.productId}`}</span>
-              <span className={`whitespace-nowrap font-medium ${inv.availableQuantity === 0 ? 'text-ruby' : ''}`}>
-                {inv.availableQuantity} left
-                <span className="font-normal text-ink-soft"> / reorder at {inv.reorderLevel}</span>
-              </span>
-            </li>
-          ))}
+        <ul className="divide-y divide-line/70">
+          {top.map((inv, i) => {
+            const p = products[i]?.data
+            return (
+              <li key={inv.productId} className="flex items-center gap-3 px-5 py-3 text-sm">
+                <JewelBadge category={p?.category} size="sm" />
+                <span className="min-w-0 flex-1 truncate">{p?.name ?? `Product #${inv.productId}`}</span>
+                <span className={`whitespace-nowrap font-semibold ${inv.availableQuantity === 0 ? 'text-ruby' : 'text-maroon'}`}>
+                  {inv.availableQuantity} left
+                </span>
+              </li>
+            )
+          })}
         </ul>
       )}
     </Section>

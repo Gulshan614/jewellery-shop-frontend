@@ -117,7 +117,7 @@ export function OrderDetailPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Product</th>
+                    <th className="min-w-[13rem]">Product</th>
                     <th className="num">Qty</th>
                     <th className="num">Net weight (each)</th>
                     <th className="num">Rate / g</th>
@@ -149,7 +149,7 @@ export function OrderDetailPage() {
               <Row k="Discount" v={o.discountAmount ? `− ${money(o.discountAmount)}` : money(0)} />
               <Row k={`Tax (${o.taxRatePercent}%)`} v={money(o.taxAmount)} />
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-display text-velvet">Total</dt>
+                <dt className="font-display text-maroon">Total</dt>
                 <dd className="font-semibold">{money(o.totalAmount)}</dd>
               </div>
             </dl>

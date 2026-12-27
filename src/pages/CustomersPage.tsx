@@ -78,7 +78,7 @@ export function CustomersPage() {
                 setShowInactive(e.target.checked)
                 setPage(0)
               }}
-              className="accent-velvet"
+              className="accent-maroon"
             />
             Include inactive customers
           </label>

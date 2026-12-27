@@ -4,20 +4,32 @@
 
 @layer base {
   html {
-    @apply bg-paper font-sans text-ink;
+    @apply bg-paper font-sans text-ink antialiased;
     font-feature-settings: 'tnum' 1;
   }
   body {
     min-height: 100vh;
+    /* A faint damask-like wash so the ivory does not read as flat. */
+    background-image: radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.07), transparent 40%),
+      radial-gradient(circle at 0% 100%, rgba(131,39,41, 0.05), transparent 45%);
+    background-attachment: fixed;
   }
   h1,
   h2,
   h3 {
-    @apply font-display font-normal;
-    letter-spacing: 0.01em;
+    @apply font-display font-semibold;
+    letter-spacing: 0.005em;
+  }
+  /* Cormorant and Cinzel default to old-style figures; money and order numbers read better lining. */
+  .font-display,
+  .font-brand,
+  h1,
+  h2,
+  h3 {
+    font-variant-numeric: lining-nums tabular-nums;
   }
   :focus-visible {
-    outline: 2px solid theme('colors.gold.DEFAULT');
+    outline: 2px solid theme('colors.gold.bright');
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -33,10 +45,10 @@
 @layer components {
   /* Form controls */
   .input {
-    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-soft/60;
+    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_2px_rgba(90,23,25,0.04)] placeholder:text-ink-soft/60;
   }
   .input:focus {
-    @apply border-gold outline-none ring-[3px] ring-gold/20;
+    @apply border-gold-bright outline-none ring-[3px] ring-gold-bright/20;
   }
   .input:disabled {
     @apply bg-paper text-ink-soft;
@@ -45,27 +57,34 @@
     @apply border-ruby;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-ink;
+    @apply mb-1.5 block text-sm font-medium text-ink;
   }
 
   /* Buttons */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors duration-100;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-150;
   }
   .btn:disabled {
     @apply cursor-not-allowed opacity-50;
   }
   .btn-primary {
-    @apply bg-velvet text-white;
+    @apply bg-maroon text-white shadow-[0_6px_16px_-8px_rgba(131,39,41,0.7)];
   }
   .btn-primary:hover:not(:disabled) {
-    @apply bg-velvet-soft;
+    @apply bg-maroon-soft;
+  }
+  /* The gold button is kept for the one main action on a screen. */
+  .btn-gold {
+    @apply bg-gold-sheen font-semibold text-maroon-deep shadow-[0_6px_18px_-8px_rgba(168,124,34,0.9)];
+  }
+  .btn-gold:hover:not(:disabled) {
+    @apply brightness-105;
   }
   .btn-secondary {
     @apply border border-line bg-white text-ink;
   }
   .btn-secondary:hover:not(:disabled) {
-    @apply border-ink-soft/50;
+    @apply border-gold/50 bg-gold-wash/40;
   }
   .btn-danger {
     @apply bg-ruby text-white;
@@ -74,18 +93,18 @@
     @apply bg-ruby/90;
   }
   .btn-ghost {
-    @apply px-2 py-1 text-ink-soft;
+    @apply rounded-full px-2.5 py-1.5 text-ink-soft;
   }
   .btn-ghost:hover:not(:disabled) {
-    @apply bg-gold-wash text-ink;
+    @apply bg-gold-wash text-maroon;
   }
   .btn-sm {
-    @apply px-[0.65rem] py-[0.3rem] text-xs;
+    @apply px-3 py-1.5 text-xs;
   }
 
   /* Surfaces */
   .panel {
-    @apply rounded-lg border border-line bg-white;
+    @apply rounded-2xl border border-line/80 bg-white shadow-card;
   }
 
   /* Tables */
@@ -93,19 +112,19 @@
     @apply w-full border-collapse text-left text-sm;
   }
   .data-table th {
-    @apply whitespace-nowrap border-b border-line px-3 py-[0.55rem] text-xs font-semibold text-ink-soft;
+    @apply whitespace-nowrap border-b border-line bg-paper/70 px-4 py-3 text-xs font-medium tracking-wide text-ink-soft;
   }
   .data-table td {
-    @apply border-b border-line/70 px-3 py-[0.6rem] align-middle;
+    @apply border-b border-line/60 px-4 py-3.5 align-middle;
   }
   .data-table tbody tr:last-child td {
     @apply border-b-0;
   }
   .data-table tbody tr[data-clickable='true'] {
-    @apply cursor-pointer;
+    @apply cursor-pointer transition-colors;
   }
   .data-table tbody tr[data-clickable='true']:hover {
-    @apply bg-gold-wash/60;
+    @apply bg-gold-wash/50;
   }
   .num {
     @apply text-right tabular-nums;
