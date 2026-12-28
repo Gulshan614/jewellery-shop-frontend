@@ -21,6 +21,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { API_BASE_URL } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { DemoChip } from '../demo/DemoBadge'
+import { IS_DEMO } from '../demo/flag'
 import { label, type Purity } from '../types/enums'
 import { dateTime, friendlyDateTime } from '../utils/format'
 import { useCurrentRates } from '../utils/hooks'
@@ -190,6 +192,7 @@ export function Layout() {
             </span>
             <span className="font-brand text-lg font-semibold tracking-[0.12em] text-white">Jewellery Shop</span>
           </NavLink>
+          {IS_DEMO && <DemoChip className="inline-flex" />}
           <div className="mx-4 hidden h-7 w-px bg-white/15 md:block" />
           <div className="hidden min-w-0 flex-1 md:block">
             <RateTicker />

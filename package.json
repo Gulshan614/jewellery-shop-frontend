@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "vite --mode demo",
     "build": "node ./node_modules/typescript7/bin/tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

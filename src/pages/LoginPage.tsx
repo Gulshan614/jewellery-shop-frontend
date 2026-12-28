@@ -7,6 +7,8 @@ import { z } from 'zod'
 import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMark } from '../components/Jewel'
+import { DemoLogins } from '../demo/DemoBadge'
+import { IS_DEMO } from '../demo/flag'
 import { MODEL_TEAL_SAREE } from '../utils/photos'
 
 const LOGIN_PORTRAIT = MODEL_TEAL_SAREE
@@ -57,6 +59,7 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
@@ -186,6 +189,16 @@ export function LoginPage() {
 
             <p className="mt-6 text-center text-xs text-ink-soft/80">For shop staff only. Ask your admin if you need an account.</p>
           </form>
+
+          {IS_DEMO && (
+            <DemoLogins
+              onPick={(email, password) => {
+                setFormError(null)
+                setValue('email', email, { shouldValidate: true })
+                setValue('password', password, { shouldValidate: true })
+              }}
+            />
+          )}
 
           <ul className="mt-6 flex w-full max-w-md flex-wrap justify-center gap-2 text-[11px] text-ink-soft lg:[@media(max-height:700px)]:hidden">
             {(
