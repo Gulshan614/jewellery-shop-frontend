@@ -109,7 +109,7 @@ export function PosPage() {
             </ul>
           )}
         </div>
-        <div ref={bag} className="xl:sticky xl:top-33">
+        <div ref={bag} className="xl:sticky xl:top-22">
           <Bag products={products.byId} />
         </div>
       </div>
@@ -253,7 +253,7 @@ function Bag({ products }: { products: Map<number, Product> }) {
     // On a laptop the tray always fits the window: the middle scrolls, the total and the button stay put.
     <Section
       title="This sale"
-      className="xl:flex xl:max-h-[calc(100dvh-9rem)] xl:flex-col"
+      className="xl:flex xl:max-h-[calc(100dvh-6.25rem)] xl:flex-col"
       actions={
         items.length > 0 && !busy ? (
           <button type="button" className="btn btn-ghost btn-sm" onClick={clear}>

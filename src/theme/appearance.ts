@@ -257,6 +257,9 @@ export function toCssVars(a: Appearance): Record<string, string> {
     '--head-title': solidHeader ? headerInk : heading,
     '--head-tick': contrast(a.gold, headerGround) > 3 ? a.gold : mix(a.gold, '#A8641A', 0.55),
     /* Header, gaps and cards, so the banner can fill what is left of the window. */
+    // What shows through the scrolled header's silk: blurred, with darks lifted (or lights lowered on a
+    // dark page) while the page's own colour stays as it is, so the text on top always reads.
+    '--sheer': `blur(18px) ${dark ? 'contrast(0.6) brightness(0.6) saturate(1.5)' : 'contrast(0.5) brightness(1.3) saturate(1.8)'}`,
     '--head-room': solidHeader ? '16.75rem' : '15.25rem',
 
     '--card': a.cards,

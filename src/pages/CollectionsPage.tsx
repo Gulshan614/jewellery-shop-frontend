@@ -60,7 +60,7 @@ export function CollectionsPage() {
           .filter((g) => !only || g.name === only)
           .map((g) => (
             <section key={g.name} className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-              <div className="lg:sticky lg:top-33 lg:self-start">
+              <div className="lg:sticky lg:top-22 lg:self-start">
                 <h2 className="font-display text-3xl font-medium text-brand">{g.name}</h2>
                 <p className="mt-2 max-w-xs text-sm text-ink-soft">{STORY[g.name]}</p>
                 <p className="mt-3 font-display text-lg text-gold italic">
