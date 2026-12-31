@@ -40,7 +40,7 @@ All photos are from Pexels and used under the Pexels License (free for commercia
 | hero/heritage.webp | https://www.pexels.com/photo/12089493/ | Pexels License |
 | hero/slate.webp | https://www.pexels.com/photo/20838862/ | Pexels License |
 
-hero/sapphire.webp is cut from the dashboard reference image the owner supplied (2026-12-31); its origin is not recorded.
+hero/sapphire.webp is cut from the dashboard reference image the owner supplied. The owner confirmed on 2026-12-31 that it can be used here.
 The silk/*.webp textures were generated for this project.
 
 ## Sign-in page (`public/images/login/`)
