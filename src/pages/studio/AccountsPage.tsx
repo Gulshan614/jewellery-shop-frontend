@@ -9,7 +9,7 @@ import { useSettings } from '../../stores/settings'
 import { useStudio } from '../../stores/studio'
 import { downloadCsv } from '../../utils/csv'
 import { moneyWhole, todayIso } from '../../utils/format'
-import { useStockValue } from '../../utils/insights'
+import { beforeTax, useStockValue } from '../../utils/insights'
 import { DemoNote } from './DemoNote'
 
 /** Month at a glance: profit and loss, tax collected, and who owes whom. */
@@ -28,7 +28,8 @@ export function AccountsPage() {
 
   const t = sales.data?.totals
   const revenue = t?.netAmount ?? 0
-  const cost = revenue * (1 - margin / 100)
+  const income = t ? beforeTax(t) : 0
+  const cost = income * (1 - margin / 100)
   const spent = expenses.filter((e) => e.date.startsWith(month)).reduce((s, e) => s + e.amount, 0)
   const byCategory = [...new Set(expenses.filter((e) => e.date.startsWith(month)).map((e) => e.category))].map(
     (c) => [c, expenses.filter((e) => e.category === c && e.date.startsWith(month)).reduce((s, e) => s + e.amount, 0)] as const,
@@ -37,10 +38,11 @@ export function AccountsPage() {
   const payable = purchases.reduce((s, p) => s + p.amount - p.paid, 0)
   const lines: [string, number, 'plain' | 'less' | 'sum'][] = [
     ['Revenue after refunds', revenue, 'plain'],
+    ['GST to pass on', revenue - income, 'less'],
     [`Cost of goods (assumes a ${margin}% margin)`, cost, 'less'],
-    ['Gross profit', revenue - cost, 'sum'],
+    ['Gross profit', income - cost, 'sum'],
     ...byCategory.map(([c, v]) => [c, v, 'less'] as [string, number, 'less']),
-    ['Net profit (estimate)', revenue - cost - spent, 'sum'],
+    ['Net profit (estimate)', income - cost - spent, 'sum'],
   ]
 
   return (

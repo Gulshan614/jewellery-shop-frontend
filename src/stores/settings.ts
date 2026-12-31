@@ -19,7 +19,7 @@ export interface ShopSettings {
   currency: string
   /** Tax % used by the demo modules only; orders and invoices are taxed by the backend. */
   taxRate: number
-  /** Share of net sales assumed to be gross margin, for the dashboard's profit estimate. */
+  /** Share of sales before GST assumed to be gross margin, for the profit estimates. */
   marginPercent: number
   branches: string[]
   branch: string

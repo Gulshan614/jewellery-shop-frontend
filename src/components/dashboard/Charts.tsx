@@ -42,7 +42,7 @@ export function SalesChart({ className }: { className?: string }) {
     <Card
       className={className}
       title="Sales analytics"
-      note={`Revenue is after refunds. Profit assumes a ${margin}% margin.`}
+      note={`Revenue is after refunds and includes GST. Profit assumes a ${margin}% margin before GST.`}
       action={<Segments label="Period" options={RANGES} value={range} onPick={setRange} />}
     >
       {range === 'custom' && (

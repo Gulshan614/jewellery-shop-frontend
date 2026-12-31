@@ -37,6 +37,9 @@ export const ORDER_STATUSES = [
 ] as const
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
+/** An order counts as a sale once it is confirmed. The backend's reports use the same rule. */
+export const SALE_STATUSES: readonly OrderStatus[] = ['CONFIRMED', 'IN_PROGRESS', 'READY_FOR_BILLING', 'COMPLETED', 'DELIVERED']
+
 /** Allowed order status moves (backend OrderStatus.NEXT). */
 export const ORDER_STATUS_NEXT: Record<OrderStatus, OrderStatus[]> = {
   PENDING: ['CONFIRMED', 'REJECTED', 'CANCELLED'],

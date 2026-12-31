@@ -7,6 +7,7 @@ import { ordersApi, paymentsApi } from '../../api/sales'
 import { useAuth } from '../../auth/AuthContext'
 import { useSettings } from '../../stores/settings'
 import { useStudio } from '../../stores/studio'
+import { SALE_STATUSES } from '../../types/enums'
 import { count, dateOnly, daysAgoIso, moneyWhole, todayIso } from '../../utils/format'
 import { useCustomers } from '../../utils/hooks'
 import { change, useSalesPulse } from '../../utils/insights'
@@ -42,7 +43,7 @@ export function Kpis() {
 
   const today = todayIso()
   const todays = latest.data?.items.filter((o) => new Date(o.createdAt).toDateString() === new Date().toDateString())
-  const live = todays?.filter((o) => o.orderStatus !== 'CANCELLED' && o.orderStatus !== 'REJECTED')
+  const sales = todays?.filter((o) => SALE_STATUSES.includes(o.orderStatus))
   const having = (status: string) => count(todays?.filter((o) => o.orderStatus === status).length)
   const waiting = pending.data ?? []
   const due = repairs.filter((r) => r.stage !== 'Delivered' && r.due <= daysAgoIso(-7)).sort((a, b) => (a.due < b.due ? -1 : 1))
@@ -54,14 +55,14 @@ export function Kpis() {
       note: 'today',
       icon: Handbag,
       // The daily report counts every order; the list only holds the latest hundred.
-      value: isAdmin ? pulse?.ordersToday : live?.length,
+      value: isAdmin ? pulse?.ordersToday : sales?.length,
       format: whole,
       facts: [
         ['To confirm', having('PENDING')],
         ['Ready for billing', having('READY_FOR_BILLING')],
         ['Cancelled', having('CANCELLED')],
       ],
-      explain: 'Orders placed today, leaving out cancelled ones.',
+      explain: 'Orders placed today and confirmed. New ones count once they are confirmed.',
       to: '/orders',
       linkText: 'See orders',
     },
@@ -71,14 +72,15 @@ export function Kpis() {
           title: 'Net profit',
           note: 'month, est.',
           icon: CoinStacks,
-          value: pulse ? (pulse.month * margin) / 100 : undefined,
+          value: pulse ? (pulse.monthBeforeTax * margin) / 100 : undefined,
           format: moneyWhole,
           facts: [
             ['Revenue this month', moneyWhole(pulse?.month)],
+            ['Without GST', moneyWhole(pulse?.monthBeforeTax)],
             ['Against last month', pulse ? <Change value={change(pulse.month, pulse.lastMonth)} /> : '—'],
             ['Margin used', `${margin}%`],
           ],
-          explain: 'The backend does not record cost prices, so this applies the margin from Settings to this month’s revenue. It is a guide, not an accounting figure.',
+          explain: 'The backend does not record cost prices, so this applies the margin from Settings to this month’s revenue without GST. It is a guide, not an accounting figure.',
           to: '/settings?tab=money',
           linkText: 'Change the margin',
         }

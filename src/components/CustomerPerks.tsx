@@ -3,6 +3,7 @@ import { Heart, X } from 'lucide-react'
 import { useState } from 'react'
 import { ordersApi } from '../api/sales'
 import { useStudio } from '../stores/studio'
+import { SALE_STATUSES } from '../types/enums'
 import { count, money } from '../utils/format'
 import { useActiveProducts, useCurrentRates } from '../utils/hooks'
 import { estimate } from '../utils/pricing'
@@ -19,7 +20,7 @@ export function CustomerPerks({ customerId }: { customerId: number }) {
   const toggle = useStudio((s) => s.toggleWish)
   const [pick, setPick] = useState('')
 
-  const live = (orders.data?.items ?? []).filter((o) => !['CANCELLED', 'REJECTED'].includes(o.orderStatus) && o.paymentStatus !== 'REFUNDED')
+  const live = (orders.data?.items ?? []).filter((o) => SALE_STATUSES.includes(o.orderStatus) && o.paymentStatus !== 'REFUNDED')
   const spent = live.filter((o) => o.paymentStatus === 'PAID').reduce((s, o) => s + o.totalAmount, 0)
   const unpaid = live.filter((o) => o.paymentStatus === 'UNPAID').reduce((s, o) => s + o.totalAmount, 0)
   const partly = live.filter((o) => o.paymentStatus === 'PARTIALLY_PAID').length

@@ -5,7 +5,8 @@ import { ordersApi } from '../api/sales'
 import { useAuth } from '../auth/AuthContext'
 import { useSettings } from '../stores/settings'
 import { useStudio } from '../stores/studio'
-import type { DailySales } from '../types/api'
+import type { DailySales, SalesSummary } from '../types/api'
+import { SALE_STATUSES } from '../types/enums'
 import { daysAgoIso, todayIso } from './format'
 import { useActiveProducts, useCurrentRates } from './hooks'
 import { collectionOf, COLLECTIONS, type Collection } from './pricing'
@@ -16,6 +17,10 @@ export function change(now: number, before: number): number | null {
 }
 
 const sum = (days: DailySales[]) => days.reduce((s, d) => s + d.summary.netAmount, 0)
+
+/** Sales after refunds without the GST in them. The shop only passes GST on, so a profit margin must not count it. */
+export const beforeTax = (s: SalesSummary) => (s.totalAmount > 0 ? s.netAmount * (1 - s.taxAmount / s.totalAmount) : 0)
+const sumBeforeTax = (days: DailySales[]) => days.reduce((s, d) => s + beforeTax(d.summary), 0)
 
 /** The first day of last month, as yyyy-MM-dd. */
 function lastMonthStart() {
@@ -42,6 +47,7 @@ export function useSalesPulse() {
       ordersToday: byDate.get(to)?.summary.orderCount ?? 0,
       yesterday: byDate.get(daysAgoIso(1))?.summary.netAmount ?? 0,
       month: sum(thisMonth),
+      monthBeforeTax: sumBeforeTax(thisMonth),
       lastMonth: sum(lastMonth),
       fortnight: Array.from({ length: 14 }, (_, i) => byDate.get(daysAgoIso(13 - i))?.summary.netAmount ?? 0),
       monthTrend: thisMonth.reduce<number[]>((acc, d) => [...acc, (acc.at(-1) ?? 0) + d.summary.netAmount], []),
@@ -105,7 +111,7 @@ function rangeDates(range: Range, custom: { from: string; to: string }) {
 
 /**
  * Points for the sales chart. Revenue (after refunds) and sales (billed, with tax) are the backend's;
- * profit applies the margin set in Settings; expenses come from the demo Expenses page.
+ * profit applies the margin set in Settings to revenue before GST; expenses come from the demo Expenses page.
  */
 export function useTrend(range: Range, custom: { from: string; to: string }) {
   const { from, to } = rangeDates(range, custom)
@@ -130,28 +136,31 @@ export function useTrend(range: Range, custom: { from: string; to: string }) {
     const spent = (match: (date: string) => boolean) => expenses.filter((e) => match(e.date)).reduce((s, e) => s + e.amount, 0)
     if (today) {
       const list = (orders.data?.items ?? []).filter(
-        (o) => new Date(o.createdAt).toDateString() === new Date().toDateString() && !['CANCELLED', 'REJECTED'].includes(o.orderStatus),
+        (o) => new Date(o.createdAt).toDateString() === new Date().toDateString() && SALE_STATUSES.includes(o.orderStatus),
       )
       const last = new Date().getHours()
       const first = Math.min(9, last, ...list.map((o) => new Date(o.createdAt).getHours()))
       return Array.from({ length: last - first + 1 }, (_, i) => {
         const h = first + i
         const mine = list.filter((o) => new Date(o.createdAt).getHours() === h)
-        const revenue = mine.reduce((s, o) => s + (o.paymentStatus === 'REFUNDED' ? 0 : o.totalAmount), 0)
+        const kept = mine.filter((o) => o.paymentStatus !== 'REFUNDED')
         return {
           label: new Date(2000, 0, 1, h).toLocaleTimeString('en-IN', { hour: 'numeric' }),
-          revenue,
-          profit: revenue * margin,
+          revenue: kept.reduce((s, o) => s + o.totalAmount, 0),
+          profit: kept.reduce((s, o) => s + o.totalAmount - o.taxAmount, 0) * margin,
           sales: mine.reduce((s, o) => s + o.totalAmount, 0),
           expenses: 0,
         }
       })
     }
     const days = report.data?.days ?? []
-    const point = (text: string, set: DailySales[], cost: number): TrendPoint => {
-      const revenue = sum(set)
-      return { label: text, revenue, profit: revenue * margin, sales: set.reduce((s, d) => s + d.summary.totalAmount, 0), expenses: cost }
-    }
+    const point = (text: string, set: DailySales[], cost: number): TrendPoint => ({
+      label: text,
+      revenue: sum(set),
+      profit: sumBeforeTax(set) * margin,
+      sales: set.reduce((s, d) => s + d.summary.totalAmount, 0),
+      expenses: cost,
+    })
     if (days.length > 62) {
       const months = [...new Set(days.map((d) => d.date.slice(0, 7)))]
       return months.map((m) =>

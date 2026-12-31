@@ -230,7 +230,7 @@ function Bag({ products }: { products: Map<number, Product> }) {
           if (received) {
             await paymentsApi.confirm(p.id)
             paid = true
-            note = `Paid by ${label(pay).toLowerCase()}.`
+            note = `Paid by ${pay === 'UPI' ? 'UPI' : label(pay).toLowerCase()}.`
           }
         } catch (err) {
           note = `The invoice is ready, but the payment step failed: ${errorMessage(err)}`
