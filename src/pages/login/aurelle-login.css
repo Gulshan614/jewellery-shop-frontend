@@ -1,0 +1,549 @@
+/*
+ * AURÉLLE sign-in page, ported from Aurelle-Login-Reference/style.css.
+ * Every rule is scoped under `.aurelle` (the page root) so nothing leaks into the rest of the app.
+ * The file is unlayered on purpose: like the reference, these rules beat Tailwind utilities.
+ */
+
+/* The page root stands in for the reference's <body> and <main>. */
+.aurelle {
+  --aurelle-primary: #85641d;
+  --aurelle-ring: #be973b;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  font:
+    14px/1.5 'Inter Variable',
+    sans-serif;
+  font-feature-settings: normal;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-align: left;
+}
+/* Keep overscroll and the area behind the page dark while the sign-in page is shown. */
+html:has(.aurelle),
+html:has(.aurelle) body {
+  background: #080706;
+}
+.aurelle button,
+.aurelle a {
+  cursor: pointer;
+  color: #825d19;
+  font-weight: 550;
+}
+.aurelle button:hover,
+.aurelle a:hover {
+  color: #64440e;
+}
+.aurelle button:focus-visible,
+.aurelle a:focus-visible,
+.aurelle [data-slot='checkbox']:focus-visible {
+  outline: 2px solid #b98b32;
+  outline-offset: 3px;
+}
+.aurelle aside {
+  --pad: 4.5vw;
+  background: #030303;
+}
+.aurelle aside img {
+  position: absolute;
+  width: 100%;
+  height: 88%;
+  top: -3%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s;
+  mask-image: linear-gradient(black 72%, transparent);
+}
+.aurelle aside img.active {
+  opacity: 1;
+  animation: aurelle-zoom 32s ease-in-out infinite alternate;
+}
+@keyframes aurelle-zoom {
+  to {
+    transform: scale(1.055);
+  }
+}
+.aurelle .shade {
+  background: linear-gradient(#0007, transparent 27%, transparent 48%, #050506da 71%, #080809 100%);
+}
+.aurelle header,
+.aurelle h1,
+.aurelle h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  line-height: 1.05;
+  font-variant-numeric: normal;
+}
+.aurelle header {
+  margin: 6vh var(--pad);
+  font-size: clamp(30px, 2.9vw, 50px);
+  gap: 0.43em;
+  color: #f5d994;
+  letter-spacing: 0.14em;
+}
+.aurelle header svg {
+  font-size: 1.42em;
+}
+.aurelle header small {
+  display: block;
+  font:
+    500 0.228em 'Inter Variable',
+    sans-serif;
+  letter-spacing: 0.238em;
+  margin-top: 0.55em;
+}
+.aurelle .story {
+  bottom: 4vh;
+  left: var(--pad);
+  right: 3vw;
+}
+.aurelle .rule {
+  width: 62px;
+  height: 1px;
+  background: #debc72;
+  margin-bottom: 2.6vh;
+  position: relative;
+}
+.aurelle .rule:after {
+  content: '';
+  position: absolute;
+  background: #debc72;
+  width: 6px;
+  height: 6px;
+  right: -9px;
+  top: -2.5px;
+  transform: rotate(45deg);
+}
+.aurelle h2 {
+  font-size: min(4.2vw, 7vh, 82px);
+  letter-spacing: -0.025em;
+}
+.aurelle em {
+  color: #f1d396;
+}
+.aurelle .story p {
+  margin-top: 2vh;
+  max-width: 26em;
+  width: 90%;
+  font-size: clamp(14px, 1.17vw, 20px);
+  line-height: 1.65;
+  color: #dedbd7;
+}
+.aurelle nav {
+  margin-top: 2.6vh;
+  margin-left: -5px;
+}
+.aurelle nav button {
+  padding: 0 5px;
+  height: 44px;
+}
+.aurelle nav span {
+  display: block;
+  width: 32px;
+  height: 3px;
+  background: #ffffff50;
+  border-radius: 4px;
+  transition: 0.3s;
+}
+.aurelle nav button:hover span {
+  background: #fff9;
+}
+.aurelle nav button[aria-pressed='true'] span {
+  background: #e0bb68;
+  width: 50px;
+}
+.aurelle section {
+  position: relative;
+  padding: 88px 4vw 118px;
+}
+.aurelle .ornament {
+  font-size: 38px;
+  color: #b78932;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.aurelle .ornament:before,
+.aurelle .ornament:after {
+  content: '';
+  width: 52px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c29950);
+}
+.aurelle .ornament:after {
+  transform: rotate(180deg);
+}
+.aurelle h1 {
+  text-align: center;
+  font-size: clamp(43px, 3.9vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: #181719;
+}
+.aurelle .intro {
+  font-size: 15px;
+  color: #686460;
+  margin: 11px 0 38px;
+}
+.aurelle .field {
+  font-weight: 550;
+  margin-bottom: 23px;
+}
+.aurelle .field svg {
+  color: #827e76;
+  stroke-width: 1.65;
+}
+.aurelle .field input {
+  background: #ffffff90;
+  height: 54px;
+  border: 1px solid #dcd6cc;
+  border-radius: 10px;
+  padding: 0 44px 0 47px;
+  font-weight: 400;
+  transition: 0.25s;
+  box-shadow: 0 2px 4px #49351704;
+}
+.aurelle .field input::placeholder {
+  color: #827f7a;
+}
+.aurelle .field input:focus {
+  border-color: #ba902f;
+  box-shadow: 0 0 0 3px #d4af3721;
+}
+.aurelle .field input[aria-invalid='true'] {
+  border-color: #ad534a;
+}
+.aurelle .options {
+  font-size: 13px;
+  margin: -12px 0 19px;
+}
+.aurelle .options > * {
+  min-height: 44px;
+}
+/* Native stand-in for the reference's shadcn/Radix checkbox; same box, colours and tick. */
+.aurelle [data-slot='checkbox'] {
+  appearance: none;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1px solid #ada69b;
+  border-radius: 4px;
+  width: 17px;
+  height: 17px;
+  background: transparent;
+  box-shadow: 0 1px 2px 0 #0000000d;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.aurelle [data-slot='checkbox']:focus-visible {
+  border-color: var(--aurelle-ring);
+  box-shadow: 0 0 0 3px #be973b80;
+}
+.aurelle [data-slot='checkbox']:checked {
+  border-color: var(--aurelle-primary);
+  background: var(--aurelle-primary);
+}
+.aurelle [data-slot='checkbox']:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.aurelle .checkbox-tick {
+  display: none;
+}
+.aurelle [data-slot='checkbox']:checked + .checkbox-tick {
+  display: grid;
+}
+.aurelle .primary {
+  background: #202022;
+  color: #f4d38b;
+  height: 56px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  font-size: 16px;
+  box-shadow: 0 5px 13px #23160114;
+}
+.aurelle .primary:hover {
+  color: #ffe1a0;
+  background: #151517;
+}
+.aurelle .primary:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-110%);
+  background: linear-gradient(110deg, transparent 25%, #fbe1a224, transparent 75%);
+}
+.aurelle .primary:hover:before {
+  transform: translateX(110%);
+  transition: 0.8s;
+}
+.aurelle .security,
+.aurelle footer {
+  color: #6d6964;
+  font-size: 13px;
+  text-align: center;
+}
+.aurelle .security {
+  margin-top: 22px;
+}
+.aurelle .security svg {
+  color: #a47a2c;
+}
+.aurelle footer {
+  position: absolute;
+  bottom: 4vh;
+}
+.aurelle footer small {
+  display: block;
+  font-size: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 1024px) {
+  .aurelle {
+    grid-template-columns: 50% 50%;
+  }
+  .aurelle section {
+    padding-inline: 3.5vw;
+  }
+  .aurelle aside {
+    --pad: 3.4vw;
+  }
+  .aurelle aside img {
+    height: 68%;
+    top: 6%;
+    mask-image: linear-gradient(transparent, black 15%, black 80%, transparent);
+  }
+}
+@media (max-width: 740px) {
+  .aurelle {
+    display: block;
+    --banner: clamp(110px, 24svh, 225px);
+  }
+  .aurelle aside {
+    height: calc(var(--banner) + 22px);
+  }
+  .aurelle aside img {
+    width: min(55vw, var(--banner));
+    height: var(--banner);
+    left: 73%;
+    translate: -50% 0;
+    top: 0;
+    object-position: 50% 50%;
+    mask-image: linear-gradient(90deg, transparent, #000 12% 90%, transparent);
+  }
+  .aurelle .shade {
+    background: linear-gradient(90deg, #060606 20%, transparent 58%);
+  }
+  .aurelle header {
+    margin: 0;
+    width: 49%;
+    height: var(--banner);
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(20px, 6vw, 32px);
+    gap: 0.36em;
+  }
+  .aurelle header small {
+    font-size: 0.31em;
+    letter-spacing: 0.09em;
+  }
+  .aurelle .story,
+  .aurelle .ornament {
+    display: none;
+  }
+  .aurelle section {
+    margin-top: -22px;
+    background: #faf8f5;
+    border-radius: 23px 23px 0 0;
+    padding: clamp(20px, 4svh, 42px) 6vw max(16px, env(safe-area-inset-bottom));
+    min-height: calc(100svh - var(--banner));
+    justify-content: flex-start;
+  }
+  .aurelle h1 {
+    font-size: clamp(36px, 5.2svh, 46px);
+  }
+  .aurelle .intro {
+    margin: 6px 0 clamp(16px, 3svh, 30px);
+    font-size: 14px;
+  }
+  .aurelle .field {
+    margin-bottom: 17px;
+  }
+  .aurelle .field input {
+    height: 52px;
+    font-size: 16px;
+  }
+  .aurelle .field input::placeholder {
+    font-size: 14px;
+  }
+  .aurelle .field input:autofill {
+    box-shadow: inset 0 0 0 60px #fffdf9;
+  }
+  .aurelle .options {
+    margin-bottom: 12px;
+  }
+  .aurelle [data-slot='checkbox'] {
+    width: 19px;
+    height: 19px;
+  }
+  .aurelle .security {
+    font-size: 12px;
+    margin-top: 16px;
+  }
+  .aurelle footer {
+    position: static;
+    margin-top: auto;
+    padding-top: 30px;
+  }
+  .aurelle footer small {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 740px) and (max-height: 700px) {
+  .aurelle {
+    --banner: clamp(96px, 19svh, 132px);
+  }
+  .aurelle section {
+    padding-top: 16px;
+  }
+  .aurelle .intro {
+    margin: 3px 0 13px;
+  }
+  .aurelle .field {
+    margin-bottom: 12px;
+  }
+  .aurelle .field input {
+    height: 46px;
+  }
+  .aurelle .field .relative {
+    margin-top: 5px;
+  }
+  .aurelle .options {
+    margin: -6px 0 6px;
+  }
+  .aurelle .primary {
+    height: 48px;
+  }
+  .aurelle .security {
+    margin-top: 10px;
+  }
+  .aurelle footer {
+    padding-top: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurelle *,
+  .aurelle :before,
+  .aurelle :after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (min-width: 741px) {
+  .aurelle aside img {
+    width: min(100%, 81vh);
+    height: auto;
+    left: 50%;
+    top: 39%;
+    translate: -50% -50%;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 8% 92%, transparent),
+      linear-gradient(transparent, #000 12% 82%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (min-width: 741px) and (max-height: 780px) {
+  .aurelle section {
+    padding-block: 42px 104px;
+  }
+  .aurelle .intro {
+    margin-bottom: 26px;
+  }
+  .aurelle .field {
+    margin-bottom: 19px;
+  }
+}
+
+/* Full-screen velvet theme, using the fabric beneath the pendant */
+.aurelle {
+  color: #fff8ed;
+  color-scheme: dark;
+  background:
+    linear-gradient(110deg, #0008, #100d0a55),
+    url('/images/login/pendant.webp') center bottom / 100% 425% no-repeat;
+}
+.aurelle aside,
+.aurelle section {
+  background: transparent;
+}
+.aurelle .shade {
+  background: linear-gradient(transparent 49%, #07060599 74%, transparent);
+  mask-image: linear-gradient(90deg, black 65%, transparent);
+}
+.aurelle aside img {
+  mask-image: radial-gradient(ellipse 61% 54%, black 62%, transparent);
+}
+.aurelle h1 {
+  color: #fff9ee;
+}
+.aurelle .intro,
+.aurelle footer,
+.aurelle .security {
+  color: #dacfc2;
+}
+.aurelle button,
+.aurelle a,
+.aurelle .ornament,
+.aurelle .security svg,
+.aurelle .checkbox-tick {
+  color: #edca87;
+}
+.aurelle button:hover,
+.aurelle a:hover {
+  color: #fff2c8;
+}
+.aurelle .field input {
+  color: white;
+  background: #211e1bb0;
+  border-color: #e8d5ac60;
+  backdrop-filter: blur(12px);
+}
+.aurelle .field input::placeholder,
+.aurelle .field svg {
+  color: #c3bab0;
+}
+.aurelle .field input:autofill {
+  box-shadow: inset 0 0 0 60px #27231f;
+  -webkit-text-fill-color: white;
+}
+.aurelle .primary {
+  background: linear-gradient(105deg, #cda35f, #f9dfa5, #d7b271);
+  color: #1c150d;
+}
+.aurelle .primary:hover {
+  background: #f9dfa5;
+  color: #181107;
+}
+.aurelle section [role='alert'] {
+  color: #ffb6ac;
+}
+.aurelle .field [role='status'],
+.aurelle .notice-status {
+  color: #ffe39b;
+}
+@media (max-width: 740px) {
+  .aurelle {
+    background-size:
+      100% 100%,
+      auto 425%;
+  }
+  .aurelle aside img {
+    mask-image: radial-gradient(ellipse 60% 55%, black 65%, transparent);
+  }
+}
+.aurelle .field svg.absolute {
+  z-index: 1;
+}
+.aurelle aside img {
+  mask-image: radial-gradient(ellipse 50% 51%, black 68%, transparent);
+}

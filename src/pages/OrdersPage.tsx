@@ -94,14 +94,14 @@ export function OrdersPage() {
                 aria-selected={active}
                 onClick={() => update({ status: t.value })}
                 className={`relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 pt-2 pb-3 text-sm transition-colors ${
-                  active ? 'border-maroon font-medium text-maroon' : 'border-transparent text-ink-soft hover:text-ink'
+                  active ? 'border-brand font-medium text-brand' : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
                 {t.text}
                 {n !== undefined && (
                   <span
                     className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs tabular-nums ${
-                      active ? 'bg-maroon text-white' : 'bg-paper text-ink-soft ring-1 ring-line'
+                      active ? 'bg-brand-solid text-white' : 'bg-paper text-ink-soft ring-1 ring-line'
                     }`}
                   >
                     {n}
@@ -134,7 +134,7 @@ export function OrdersPage() {
             {status || customerId ? (
               <button
                 onClick={() => update({ status: '', customerId: '' })}
-                className="text-maroon underline-offset-4 hover:underline"
+                className="text-brand underline-offset-4 hover:underline"
               >
                 Show all orders
               </button>
@@ -226,7 +226,7 @@ function CustomerCell({ customer, fallbackId }: { customer?: Customer; fallbackI
   const name = customer?.name ?? `Customer #${fallbackId}`
   return (
     <span className="flex items-center gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-maroon-wash font-display text-base font-semibold text-maroon">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-wash font-display text-base font-semibold text-brand">
         {name.charAt(0)}
       </span>
       <span className="min-w-0">
@@ -246,7 +246,7 @@ function Pieces({ order, categoryOf }: { order: Order; categoryOf: (productId: n
     <span className="flex items-center gap-2.5">
       <span className="flex -space-x-2">
         {order.items.slice(0, 3).map((i) => (
-          <span key={i.id} className="rounded-full ring-2 ring-white">
+          <span key={i.id} className="rounded-full ring-2 ring-surface">
             <JewelBadge category={categoryOf(i.productId)} size="xs" />
           </span>
         ))}
@@ -268,7 +268,7 @@ function NextStep({ order }: { order: Order }) {
   const step = NEXT_STEP[order.orderStatus]
   if (!step || !ORDER_STATUS_NEXT[order.orderStatus].length) return null
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold-wash/50 px-2 py-1 text-[11px] text-[#7a5a14]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold-wash/50 px-2 py-1 text-[11px] text-gold">
       Next: {step}
       <ArrowRight className="h-3 w-3" aria-hidden="true" />
     </span>
@@ -295,13 +295,13 @@ function CustomerFilter({
 
   if (selected) {
     return (
-      <div className="flex min-w-64 flex-1 items-center gap-2 rounded-lg border border-maroon/30 bg-maroon-wash/50 px-3 py-2 text-sm">
+      <div className="flex min-w-64 flex-1 items-center gap-2 rounded-lg border border-brand/30 bg-brand-wash/50 px-3 py-2 text-sm">
         <span className="text-ink-soft">Customer:</span>
-        <span className="font-medium text-maroon">{selected.name}</span>
+        <span className="font-medium text-brand">{selected.name}</span>
         <span className="text-ink-soft">{selected.phone}</span>
         <button
           onClick={() => onSelect(null)}
-          className="ml-auto rounded-full p-1 text-ink-soft hover:bg-white hover:text-maroon"
+          className="ml-auto rounded-full p-1 text-ink-soft hover:bg-surface hover:text-brand"
           aria-label="Show all customers"
         >
           <X className="h-4 w-4" />
@@ -327,7 +327,7 @@ function CustomerFilter({
         autoComplete="off"
       />
       {open && query && (
-        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-line bg-white shadow-lift">
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lift">
           {matches.length === 0 ? (
             <li className="px-4 py-2.5 text-sm text-ink-soft">No customer matches “{query}”</li>
           ) : (

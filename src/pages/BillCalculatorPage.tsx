@@ -22,7 +22,7 @@ import {
 } from '../utils/bullion'
 import { money, weight } from '../utils/format'
 import { useActiveProducts, useCurrentRates } from '../utils/hooks'
-import { photoForCategory } from '../utils/photos'
+import { photoFor } from '../utils/photos'
 
 interface Line {
   key: number
@@ -342,11 +342,11 @@ export function BillCalculatorPage() {
         </div>
 
         {/* Always-visible payable bar: the number the customer asks for, and the print buttons. */}
-        <div className="sticky bottom-0 z-10 -mx-4 border-t border-gold/30 bg-white/95 px-4 py-3 shadow-[0_-10px_24px_-18px_rgba(90,23,25,0.45)] backdrop-blur sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+        <div className="sticky bottom-[5.25rem] z-10 -mx-4 lg:bottom-0 lg:-mx-7 border-t border-gold/30 bg-surface/95 px-4 py-3 shadow-[0_-10px_24px_-18px_rgba(var(--shade-rgb),0.45)] backdrop-blur lg:px-7">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2">
             <div className="min-w-0">
               <p className="text-xs text-ink-soft">Amount payable</p>
-              <p className="num text-left font-display text-3xl font-semibold leading-none text-maroon">{money(totals.invoiceTotal)}</p>
+              <p className="num text-left font-display text-3xl font-semibold leading-none text-brand">{money(totals.invoiceTotal)}</p>
             </div>
             <p className="hidden text-sm text-ink-soft sm:block">
               Net <span className="num text-ink">{weight(totals.netWeight)}</span> · GST <span className="num text-ink">{money(totals.gst)}</span>
@@ -402,7 +402,7 @@ function PieceRow({
 }) {
   const { line: l, result: r } = c
   const id = (f: string) => `${f}-${l.key}`
-  const photo = photoForCategory(l.category)
+  const photo = photoFor(l)
   const huidBad = l.huid !== '' && !HUID_RE.test(l.huid)
   const stoneBad = !!r.problem
 

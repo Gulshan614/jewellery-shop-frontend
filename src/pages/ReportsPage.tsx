@@ -1,3 +1,4 @@
+import { SalesChart } from '../components/dashboard/Charts'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
@@ -16,10 +17,10 @@ import type { SalesSummary } from '../types/api'
 import { count, dateOnly, daysAgoIso, money, moneyWhole, todayIso, weight } from '../utils/format'
 
 // Single-series charts: one validated hue each (no legend needed; the title names the series).
-const SALES_HUE = '#a8403f'
-const PRODUCT_HUE = '#c2953a'
-const GRID = '#f1e7da'
-const AXIS_TEXT = '#6f6064'
+const SALES_HUE = 'var(--chart-1)'
+const PRODUCT_HUE = 'var(--chart-2)'
+const GRID = 'var(--color-line)'
+const AXIS_TEXT = 'var(--color-ink-soft)'
 
 const compact = new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -45,6 +46,8 @@ export function ReportsPage() {
   return (
     <>
       <PageHeader title="Sales reports" description="Sales are counted from orders, net of refunds. Dates use India time." />
+
+      <SalesChart className="mb-8" />
 
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div>
@@ -106,7 +109,7 @@ function Tiles({ s }: { s: SalesSummary }) {
       {tiles.map(([k, v, sub], i) => (
         <div key={k} className={`px-4 py-4 ${i > 0 ? 'border-l border-line' : ''}`}>
           <p className="text-sm text-ink-soft">{k}</p>
-          <p className={`mt-1 ${i === 0 ? 'font-display text-2xl text-maroon' : 'text-lg font-semibold'}`}>{v}</p>
+          <p className={`mt-1 ${i === 0 ? 'font-display text-2xl text-brand' : 'text-lg font-semibold'}`}>{v}</p>
           {sub && <p className="text-xs text-ink-soft">{sub}</p>}
         </div>
       ))}
@@ -117,7 +120,7 @@ function Tiles({ s }: { s: SalesSummary }) {
 function ChartTip({ active, payload, label: l, render }: TooltipContentProps<number, string> & { render: (p: unknown) => React.ReactNode }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-md border border-line bg-white px-3 py-2 text-sm shadow-md">
+    <div className="rounded-md border border-line bg-surface px-3 py-2 text-sm shadow-md">
       {l !== undefined && <p className="mb-0.5 text-xs text-ink-soft">{String(l)}</p>}
       {render(payload[0].payload)}
     </div>
@@ -170,7 +173,7 @@ function SalesSection({ from, to }: { from: string; to: string }) {
                     tickFormatter={(v: number) => (v >= 10_000 ? `₹${compact.format(v)}` : `₹${v}`)}
                   />
                   <Tooltip
-                    cursor={{ fill: '#f8eed9', opacity: 0.6 }}
+                    cursor={{ fill: 'var(--color-gold-wash)', opacity: 0.6 }}
                     content={(props) => (
                       <ChartTip
                         {...(props as TooltipContentProps<number, string>)}
@@ -195,7 +198,7 @@ function SalesSection({ from, to }: { from: string; to: string }) {
           ) : (
             <div className="max-h-96 overflow-auto">
               <table className="data-table">
-                <thead className="sticky top-0 bg-white">
+                <thead className="sticky top-0 bg-surface">
                   <tr>
                     <th>Date</th>
                     <th className="num">Orders</th>
@@ -269,12 +272,12 @@ function ProductSection({ from, to }: { from: string; to: string }) {
                   type="category"
                   dataKey="name"
                   width={130}
-                  tick={{ fill: '#2a1a1f', fontSize: 12 }}
+                  tick={{ fill: 'var(--color-ink)', fontSize: 12 }}
                   tickLine={false}
                   axisLine={{ stroke: GRID }}
                 />
                 <Tooltip
-                  cursor={{ fill: '#f8eed9', opacity: 0.6 }}
+                  cursor={{ fill: 'var(--color-gold-wash)', opacity: 0.6 }}
                   content={(props) => (
                     <ChartTip
                       {...(props as TooltipContentProps<number, string>)}
@@ -299,7 +302,7 @@ function ProductSection({ from, to }: { from: string; to: string }) {
                   maxBarSize={24}
                   label={{
                     position: 'right',
-                    fill: '#2a1a1f',
+                    fill: 'var(--color-ink)',
                     fontSize: 12,
                     formatter: (v: unknown) => moneyWhole(Number(v)),
                   }}
@@ -350,7 +353,7 @@ function InventorySection() {
       title="Stock on hand"
       actions={
         <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" className="accent-maroon" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
+          <input type="checkbox" className="accent-brand" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
           Low stock only
         </label>
       }
@@ -380,7 +383,7 @@ function InventorySection() {
           ) : (
             <div className="max-h-112 overflow-auto">
               <table className="data-table">
-                <thead className="sticky top-0 bg-white">
+                <thead className="sticky top-0 bg-surface">
                   <tr>
                     <th>Product</th>
                     <th>Category</th>

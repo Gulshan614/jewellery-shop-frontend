@@ -151,7 +151,7 @@ export function JewelBadge({ category, size = 'md' }: { category: string | null 
   const icon = size === 'xs' ? 'h-5 w-5' : size === 'sm' ? 'h-7 w-7' : size === 'lg' ? 'h-16 w-16' : 'h-10 w-10'
   return (
     <span
-      className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full bg-linear-to-br from-gold-wash via-white to-maroon-wash text-gold ring-1 ring-gold/25`}
+      className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full bg-linear-to-br from-gold-wash via-surface to-brand-wash text-gold ring-1 ring-gold/25`}
     >
       <Jewel kind={jewelFor(category)} className={icon} strokeWidth={size === 'lg' ? 1.3 : 1.6} />
     </span>
@@ -170,23 +170,5 @@ export function Ornament({ className = '' }: { className?: string }) {
       </svg>
       <span className="h-px flex-1 bg-linear-to-l from-transparent via-gold/50 to-gold/70" />
     </div>
-  )
-}
-
-/** The shop's own mark: a cut diamond in gold. */
-export function BrandMark({ className = 'h-9 w-9' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="brand-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f3dc94" />
-          <stop offset=".5" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#a87c22" />
-        </linearGradient>
-      </defs>
-      <circle cx="20" cy="20" r="19" fill="none" stroke="url(#brand-gold)" strokeWidth="1" opacity=".7" />
-      <path d="M11 16l5-6h8l5 6-9 15z" fill="none" stroke="url(#brand-gold)" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M11 16h18M16 10l4 6 4-6M20 16v15" fill="none" stroke="url(#brand-gold)" strokeWidth="1" />
-    </svg>
   )
 }

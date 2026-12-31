@@ -19,7 +19,8 @@ export interface Session {
 
 interface AuthState {
   session: Session | null
-  login: (email: string, password: string) => Promise<Session>
+  /** `remember` keeps the session after the browser closes, until the token expires. */
+  login: (email: string, password: string, remember?: boolean) => Promise<Session>
   logout: (reason?: string) => Promise<void>
   isAdmin: boolean
   /** Set when the user was signed out automatically, shown on the login page. */
@@ -38,25 +39,54 @@ function decodeExp(token: string): number | null {
   }
 }
 
-function readStored(): Session | null {
+/**
+ * The session lives in sessionStorage (this tab only) by default. "Remember me" puts it in
+ * localStorage so it survives closing the browser; the JWT expiry still ends it either way.
+ */
+function storageAreas(): Storage[] {
+  const areas: Storage[] = []
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const s = JSON.parse(raw) as Session
-    if (s.expiresAt && s.expiresAt <= Date.now()) {
-      sessionStorage.removeItem(STORAGE_KEY)
-      return null
-    }
-    return s
+    areas.push(sessionStorage)
   } catch {
-    return null
+    // Blocked storage (private mode, strict settings).
   }
+  try {
+    areas.push(localStorage)
+  } catch {
+    // Blocked storage.
+  }
+  return areas
 }
 
-function writeStored(s: Session | null) {
+function readStored(): Session | null {
+  for (const area of storageAreas()) {
+    try {
+      const raw = area.getItem(STORAGE_KEY)
+      if (!raw) continue
+      const s = JSON.parse(raw) as Session
+      if (s.expiresAt && s.expiresAt <= Date.now()) {
+        area.removeItem(STORAGE_KEY)
+        continue
+      }
+      return s
+    } catch {
+      // Unreadable entry; try the next area.
+    }
+  }
+  return null
+}
+
+function writeStored(s: Session | null, remember = false) {
+  for (const area of storageAreas()) {
+    try {
+      area.removeItem(STORAGE_KEY)
+    } catch {
+      // Storage can be unavailable (private mode).
+    }
+  }
+  if (!s) return
   try {
-    if (s) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s))
-    else sessionStorage.removeItem(STORAGE_KEY)
+    ;(remember ? localStorage : sessionStorage).setItem(STORAGE_KEY, JSON.stringify(s))
   } catch {
     // Storage can be unavailable (private mode); the session then lasts until refresh.
   }
@@ -82,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, remember = false) => {
     const res: LoginResponse = await authApi.login({ email, password })
     const s: Session = {
       token: res.accessToken,
@@ -93,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       expiresAt: decodeExp(res.accessToken),
     }
     setAuthToken(s.token)
-    writeStored(s)
+    writeStored(s, remember)
     setSignedOutReason(null)
     setSession(s)
     return s

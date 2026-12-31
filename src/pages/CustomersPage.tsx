@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { customersApi } from '../api/sales'
 import {
@@ -28,7 +28,8 @@ export function CustomersPage() {
   const [query, setQuery] = useState('')
   const [showInactive, setShowInactive] = useState(false)
   const [page, setPage] = useState(0)
-  const [adding, setAdding] = useState(false)
+  const [params] = useSearchParams()
+  const [adding, setAdding] = useState(params.has('new'))
 
   // The API returns every customer in one list, so search and paging happen here.
   const filtered = useMemo(() => {
@@ -78,7 +79,7 @@ export function CustomersPage() {
                 setShowInactive(e.target.checked)
                 setPage(0)
               }}
-              className="accent-maroon"
+              className="accent-brand"
             />
             Include inactive customers
           </label>

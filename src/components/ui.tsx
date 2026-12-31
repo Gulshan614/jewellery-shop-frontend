@@ -37,7 +37,7 @@ export function PageHeader({
     <header className="mb-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-4xl leading-tight text-maroon">{title}</h1>
+          <h1 className="text-[1.95rem] leading-tight text-brand">{title}</h1>
           {description && <div className="mt-1.5 max-w-[70ch] text-[0.94rem] text-ink-soft">{description}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -62,7 +62,7 @@ export function Section({
     <section className={`panel ${className}`}>
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
-          {title && <h2 className="text-[1.35rem] leading-tight text-maroon">{title}</h2>}
+          {title && <h2 className="text-[1.12rem] leading-tight text-brand">{title}</h2>}
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
@@ -123,7 +123,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
           <path d="M18 24h28M25 15l7 9 7-9M32 24v26" opacity=".6" />
         </svg>
       </span>
-      <p className="font-display text-xl font-semibold text-maroon">{title}</p>
+      <p className="font-display text-xl font-semibold text-brand">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-[50ch] text-sm text-ink-soft">{children}</div>}
     </div>
   )
@@ -144,18 +144,18 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 // ---------- Status badges ----------
 
-type Tone = 'neutral' | 'gold' | 'leaf' | 'leaf-solid' | 'ruby' | 'ruby-outline' | 'amber' | 'slate' | 'maroon'
+type Tone = 'neutral' | 'gold' | 'leaf' | 'leaf-solid' | 'ruby' | 'ruby-outline' | 'amber' | 'slate' | 'brand'
 
 const TONES: Record<Tone, string> = {
-  neutral: 'bg-stone-100 text-stone-600 border-stone-300/70',
-  gold: 'bg-gold-wash text-[#7a5a14] border-gold/35',
+  neutral: 'bg-ivory text-ink-soft border-line',
+  gold: 'bg-gold-wash text-gold border-gold/35',
   leaf: 'bg-leaf-wash text-leaf border-leaf/30',
   'leaf-solid': 'bg-leaf text-white border-leaf',
   ruby: 'bg-ruby-wash text-ruby border-ruby/30',
-  'ruby-outline': 'bg-white text-ruby border-ruby/55 border-dashed',
+  'ruby-outline': 'bg-surface text-ruby border-ruby/55 border-dashed',
   amber: 'bg-amber-wash text-amber border-amber/35',
-  slate: 'bg-slate-100 text-slate-700 border-slate-300',
-  maroon: 'bg-maroon text-white border-maroon',
+  slate: 'bg-brand-wash text-brand border-brand/25',
+  brand: 'bg-brand-solid text-white border-brand',
 }
 
 /** Each status gets a tone and an icon, so stages differ by more than colour alone. */
@@ -370,12 +370,12 @@ export function Modal({
         e.preventDefault()
         onClose()
       }}
-      className={`modal m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-white p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-xs`}
+      className={`modal m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-gold/20 bg-surface p-0 text-ink shadow-lift backdrop:bg-onyx/55 backdrop:backdrop-blur-xs`}
     >
       {(open || shown) && (
         <div>
-          <div className="flex items-center justify-between border-b border-line bg-linear-to-r from-gold-wash/70 to-white px-6 py-4">
-            <h2 className="text-2xl text-maroon">{view.title}</h2>
+          <div className="flex items-center justify-between border-b border-line bg-linear-to-r from-gold-wash/70 to-surface px-6 py-4">
+            <h2 className="text-xl text-brand">{view.title}</h2>
             <button className="btn-ghost btn rounded-md text-lg leading-none" onClick={onClose} aria-label="Close">
               ×
             </button>
@@ -453,15 +453,15 @@ export function Tabs<T extends string>({
   onChange: (v: NoInfer<T>) => void
 }) {
   return (
-    <div className="mb-4 flex gap-1 border-b border-line" role="tablist">
+    <div className="scrollbar-none mb-4 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-            value === o.value ? 'border-gold text-maroon' : 'border-transparent text-ink-soft hover:text-ink'
+          className={`shrink-0 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap ${
+            value === o.value ? 'border-gold text-brand' : 'border-transparent text-ink-soft hover:text-ink'
           }`}
         >
           {o.label}

@@ -17,8 +17,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     build: {
-      // three.js (~520 kB) is its own lazily loaded chunk for the dashboard necklace.
-      chunkSizeWarningLimit: 600,
+      // three.js with React Three Fiber (~1 MB) is its own chunk, loaded when the dashboard ring scrolls into view.
+      chunkSizeWarningLimit: 1050,
       rollupOptions: {
         output: {
           // Vite 8 bundles with Rolldown, which takes the function form.

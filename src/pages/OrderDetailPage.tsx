@@ -110,7 +110,7 @@ export function OrderDetailPage() {
         ))}
       />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <Section title="Pieces">
             <div className="overflow-x-auto">
@@ -149,7 +149,7 @@ export function OrderDetailPage() {
               <Row k="Discount" v={o.discountAmount ? `− ${money(o.discountAmount)}` : money(0)} />
               <Row k={`Tax (${o.taxRatePercent}%)`} v={money(o.taxAmount)} />
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-display text-maroon">Total</dt>
+                <dt className="font-display text-brand">Total</dt>
                 <dd className="font-semibold">{money(o.totalAmount)}</dd>
               </div>
             </dl>

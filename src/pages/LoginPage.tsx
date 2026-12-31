@@ -1,238 +1,334 @@
+import '@fontsource-variable/inter/index.css'
+import '@fontsource/cormorant-garamond/500-italic.css'
+import './login/aurelle-login.css'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Coins, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
+import { ArrowRight, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
+import { useState, type ComponentProps } from 'react'
+import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { parseError } from '../api/errors'
 import { useAuth } from '../auth/AuthContext'
-import { BrandMark } from '../components/Jewel'
 import { DemoLogins } from '../demo/DemoBadge'
 import { IS_DEMO } from '../demo/flag'
-import { MODEL_TEAL_SAREE } from '../utils/photos'
 
-const LOGIN_PORTRAIT = MODEL_TEAL_SAREE
-const LOGIN_PORTRAIT_ALT = 'Smiling woman in a teal silk saree wearing layered gold haars, a red and gold choker and a traditional nath'
-const LOGIN_PORTRAIT_FOCUS = '38% 30%'
+/*
+ * AURÉLLE sign-in page. Visual design ported from Aurelle-Login-Reference; authentication is the
+ * app's own (useAuth → POST /api/auth/login, JWT session, role-based routes).
+ * Styles live in ./login/aurelle-login.css, scoped under `.aurelle`.
+ */
+
+const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() || null
 
 const schema = z.object({
-  email: z.email('Enter a valid email address').max(150),
-  password: z.string().min(1, 'Enter your password').max(72),
+  email: z.string().trim().min(1, 'Enter your email address.').max(150).pipe(z.email('Enter a valid email address.')),
+  password: z.string().min(1, 'Enter your password.').max(72),
+  remember: z.boolean(),
 })
 type FormValues = z.infer<typeof schema>
 
-// Slow Ken Burns drift on the hero photo; switched off for reduced motion.
-const KEN_BURNS_CSS = `
-@keyframes login-kenburns {
-  from { transform: scale(1.26) translate3d(0, 0, 0); }
-  to { transform: scale(1.32) translate3d(-0.5%, 0, 0); }
-}
-/* Scaled from the left so the dupatta and marigolds at the photo's top-right stay out of frame. */
-.login-kenburns {
-  transform-origin: 18% 55%;
-  animation: login-kenburns 28s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes login-photo-in {
-  from { opacity: 0; clip-path: inset(6% 6% 6% 6% round 3rem); }
-  to { opacity: 1; clip-path: inset(0 0 0 0 round 0); }
-}
-@keyframes login-form-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.login-photo-in { animation: login-photo-in 900ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-.login-form-in { animation: login-form-in 700ms 150ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .login-kenburns { animation: none; transform: none; will-change: auto; }
-  .login-photo-in, .login-form-in { animation: none; }
-}
-`
+const PHOTOS = [
+  { name: 'ring', alt: 'Gold ring' },
+  { name: 'earrings', alt: 'Gold earrings' },
+  { name: 'pendant', alt: 'Gold pendant' },
+] as const
 
-export function LoginPage() {
-  const { session, login, signedOutReason } = useAuth()
+function Diamond() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 60 50"
+      width="1em"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinejoin="round"
+    >
+      <path d="M2 15 14 2h32l12 13-28 33zM2 15h56M14 2l5 13L30 2l11 13 5-13M19 15l11 33 11-33" />
+    </svg>
+  )
+}
+
+function Gallery() {
+  const [slide, select] = useState(0)
+  return (
+    <aside className="relative overflow-hidden bg-[#0d0d0f] text-white">
+      {PHOTOS.map((photo, i) => (
+        <img
+          key={photo.name}
+          className={slide === i ? 'active' : ''}
+          alt={photo.alt}
+          aria-hidden={slide !== i}
+          src={`/images/login/${photo.name}.webp`}
+          fetchPriority={i === 0 ? 'high' : 'low'}
+        />
+      ))}
+      <div className="shade absolute inset-0" />
+      <button
+        type="button"
+        className="absolute inset-0 focus-visible:-outline-offset-4"
+        aria-label={`Next jewellery photo, currently showing ${PHOTOS[slide].name}`}
+        onClick={() => select((current) => (current + 1) % PHOTOS.length)}
+      />
+      <header className="pointer-events-none relative flex items-center">
+        <Diamond />
+        <div>
+          AURÉLLE<small>JEWELLERY MANAGEMENT SUITE</small>
+        </div>
+      </header>
+      <div className="story absolute">
+        <div className="rule" />
+        <h2>
+          Timeless Craft.
+          <br />
+          <em>Effortless Management.</em>
+        </h2>
+        <p>Manage your inventory, sales and customers in one elegant workspace.</p>
+        <nav aria-label="Jewellery gallery" className="flex">
+          {PHOTOS.map((photo, i) => (
+            <button
+              key={photo.name}
+              type="button"
+              aria-label={'Show ' + photo.name}
+              aria-pressed={slide === i}
+              onClick={() => select(i)}
+            >
+              <span />
+            </button>
+          ))}
+        </nav>
+      </div>
+    </aside>
+  )
+}
+
+function Notice({ message, role = 'alert', className = '' }: { message?: string | null; role?: 'alert' | 'status'; className?: string }) {
+  return (
+    <AnimatePresence>
+      {message && (
+        <motion.p
+          role={role}
+          className={`overflow-hidden text-[13px] text-[#982f26] ${className}`}
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+        >
+          <span className="block pt-2">{message}</span>
+        </motion.p>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/** The reference's shadcn Input, reduced to the classes that still apply under the scoped CSS. */
+function Input({ className = '', ...props }: ComponentProps<'input'>) {
+  return (
+    <input
+      data-slot="input"
+      className={`w-full min-w-0 text-base outline-none selection:bg-[#85641d] selection:text-white disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm ${className}`}
+      {...props}
+    />
+  )
+}
+
+function Field({ password = false, error, input }: { password?: boolean; error?: string; input: UseFormRegisterReturn }) {
+  const [visible, show] = useState(false)
+  const [caps, warn] = useState(false)
+  const id = password ? 'password' : 'email'
+  const Icon = password ? LockKeyhole : UserRound
+  return (
+    <div className="field">
+      <label htmlFor={id}>{password ? 'Password' : 'Email Address'}</label>
+      <div className="relative mt-2.5 flex items-center">
+        <Icon size={18} className="pointer-events-none absolute left-4" aria-hidden />
+        <Input
+          id={id}
+          type={password ? (visible ? 'text' : 'password') : 'email'}
+          autoComplete={password ? 'current-password' : 'username'}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={password ? 'Enter your password' : 'Enter your email address'}
+          aria-invalid={!!error}
+          aria-describedby={id + '-note'}
+          onKeyDown={(e) => warn(e.getModifierState('CapsLock'))}
+          onKeyUp={(e) => warn(e.getModifierState('CapsLock'))}
+          {...input}
+          onBlur={(e) => {
+            warn(false)
+            return input.onBlur(e)
+          }}
+        />
+        {password && (
+          <button
+            type="button"
+            aria-label={visible ? 'Hide password' : 'Show password'}
+            onClick={() => show(!visible)}
+            className="absolute right-1 grid size-12 place-items-center"
+          >
+            <motion.span key={String(visible)} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}>
+              {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+            </motion.span>
+          </button>
+        )}
+      </div>
+      <div id={id + '-note'}>
+        {password && caps && (
+          <p role="status" className="mt-2 text-[#815915]">
+            Caps Lock is on
+          </p>
+        )}
+        <Notice message={error} />
+      </div>
+    </div>
+  )
+}
+
+function SignInPanel() {
+  const { login, signedOutReason } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/'
+  const [reset, setReset] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
   const {
     register,
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) })
+  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '', remember: false } })
 
-  if (session) return <Navigate to={from} replace />
+  const clearServerError = { onChange: () => setFormError(null) }
 
   const onSubmit = async (values: FormValues) => {
     setFormError(null)
     try {
-      await login(values.email.trim(), values.password)
+      await login(values.email, values.password, values.remember)
       navigate(from, { replace: true })
     } catch (err) {
       setFormError(parseError(err).message)
     }
   }
 
+  const toggle = () => {
+    setReset((r) => !r)
+    setFormError(null)
+  }
+
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center bg-maroon-deep p-3 sm:p-6 lg:p-8">
-      <style>{KEN_BURNS_CSS}</style>
-      {/* BrandMark's gold gradient comes from the first BrandMark in the DOM; keep one rendered
-          off-screen so every visible mark paints. */}
-      <span className="pointer-events-none fixed left-[-9999px] top-0 h-px w-px overflow-hidden" aria-hidden="true">
-        <BrandMark className="h-px w-px" />
-      </span>
-      <OuterBackdrop />
-
-      {/* The sheet: cream page inside a velvet frame, form on the left, portrait on the right. */}
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] bg-paper shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] lg:min-h-[min(40rem,calc(100vh-4rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        {/* Portrait first on small screens */}
-        <div className="relative order-first flex flex-col p-3 sm:p-4 lg:order-last lg:py-4 lg:pr-4 lg:pl-0">
-          <div className="login-photo-in relative h-60 overflow-hidden rounded-tl-[3.5rem] rounded-br-[3.5rem] rounded-tr-xl rounded-bl-xl bg-onyx sm:h-80 lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-tl-[5.5rem] lg:rounded-br-[5.5rem]">
-            <img
-              src={LOGIN_PORTRAIT}
-              alt={LOGIN_PORTRAIT_ALT}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className="login-kenburns absolute inset-0 h-full w-full object-cover"
-              style={{ objectPosition: LOGIN_PORTRAIT_FOCUS }}
-            />
-          </div>
-          {/* Caption sits under the photo, never on it. */}
-          <p className="mt-3 hidden truncate px-2 text-right font-display text-[15px] italic text-ink-soft sm:block">
-            The festive edit: layered gold haars, a ruby choker and the traditional nath
-          </p>
+    <section className="flex flex-col items-center justify-center">
+      <motion.div
+        key={String(reset)}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55 }}
+        className="w-full max-w-[400px]"
+      >
+        <div className="ornament flex items-center justify-center">
+          <Diamond />
         </div>
+        <h1>{reset ? 'Reset Password' : 'Welcome Back'}</h1>
+        <p className="intro text-center">
+          {reset
+            ? 'Passwords are reset by your shop administrator. Ask them to set a new one for you.'
+            : 'Sign in to your jewellery workspace'}
+        </p>
 
-        <div className="login-form-in flex flex-col items-center justify-center px-5 pt-4 pb-8 sm:px-10 lg:py-10">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="h-8 w-8" />
-            <span className="font-brand text-lg font-medium tracking-[0.28em] text-maroon">JEWELLERY SHOP</span>
-          </div>
-          <p className="mt-1.5 font-display text-base italic text-gold">Fine gold, silver and platinum</p>
-
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="relative mt-5 w-full max-w-sm rounded-tr-[4rem] rounded-bl-[4rem] rounded-tl-lg rounded-br-lg border border-maroon/35 bg-white/70 px-7 pt-9 pb-8 sm:px-9 lg:[@media(max-height:700px)]:pt-7 lg:[@media(max-height:700px)]:pb-6"
-            noValidate
-          >
-            <h1 className="text-center font-display text-[2.6rem] leading-none font-semibold text-maroon">Welcome back</h1>
-            <p className="mt-3 text-center text-sm text-ink-soft">Sign in with the details your shop admin gave you.</p>
-
-            {(formError || signedOutReason) && (
-              <p
-                className={`mt-5 rounded-md px-3 py-2 text-sm ${
-                  formError ? 'bg-ruby-wash text-ruby' : 'bg-gold-wash text-[#7a5a14]'
-                }`}
-                role="alert"
+        {reset ? (
+          <>
+            {ADMIN_EMAIL && (
+              <a
+                href={'mailto:' + ADMIN_EMAIL + '?subject=' + encodeURIComponent('Password reset')}
+                className="primary flex w-full items-center justify-center gap-3"
               >
-                {formError ?? signedOutReason}
-              </p>
+                Email Administrator
+                <ArrowRight size={20} />
+              </a>
             )}
-
-            <div className="mt-7 space-y-6 lg:[@media(max-height:700px)]:mt-5 lg:[@media(max-height:700px)]:space-y-4">
-              <div>
-                <label htmlFor="email" className="block text-sm text-ink-soft">
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-gold" aria-hidden="true" />
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="username"
-                    placeholder="you@shop.com"
-                    className="w-full border-0 border-b border-line bg-transparent py-2 text-ink outline-none transition-colors focus:border-maroon focus:shadow-[0_1px_0_0_#832729] aria-invalid:border-ruby pr-0 pl-7 placeholder:text-ink-soft/40"
-                    aria-invalid={!!errors.email}
-                    {...register('email')}
-                  />
-                </div>
-                {errors.email && <p className="mt-1 text-xs text-ruby">{errors.email.message}</p>}
-              </div>
-              <div>
-                <label htmlFor="password" className="block text-sm text-ink-soft">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-gold" aria-hidden="true" />
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    className="w-full border-0 border-b border-line bg-transparent py-2 text-ink outline-none transition-colors focus:border-maroon focus:shadow-[0_1px_0_0_#832729] aria-invalid:border-ruby pr-9 pl-7"
-                    aria-invalid={!!errors.password}
-                    {...register('password')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute top-1/2 right-0 -translate-y-1/2 rounded-full p-1.5 text-ink-soft transition-colors hover:bg-gold-wash hover:text-maroon"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            <button className="mx-auto mt-6 block" onClick={toggle}>
+              Back to Sign In
+            </button>
+          </>
+        ) : (
+          <>
+            <Notice message={formError ? null : signedOutReason} role="status" className="notice-status -mt-6 mb-5 text-center" />
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
+              <fieldset disabled={isSubmitting}>
+                <Field error={errors.email?.message} input={register('email', clearServerError)} />
+                <Field password error={errors.password?.message} input={register('password', clearServerError)} />
+                <div className="options flex items-center justify-between">
+                  <label className="flex cursor-pointer items-center gap-2.5">
+                    <span className="relative grid place-items-center">
+                      <input type="checkbox" data-slot="checkbox" {...register('remember')} />
+                      <span className="checkbox-tick pointer-events-none absolute inset-0 place-content-center" aria-hidden>
+                        <Check className="size-3.5" />
+                      </span>
+                    </span>
+                    Remember me
+                  </label>
+                  <button type="button" onClick={toggle}>
+                    Forgot Password?
                   </button>
                 </div>
-                {errors.password && <p className="mt-1 text-xs text-ruby">{errors.password.message}</p>}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="mt-8 w-full rounded-lg bg-maroon py-3 text-sm font-medium tracking-wide text-white shadow-[0_10px_24px_-12px_rgba(131,39,41,0.9)] transition-colors hover:bg-maroon-soft disabled:cursor-not-allowed disabled:opacity-60 lg:[@media(max-height:700px)]:mt-6"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
-            </button>
-
-            <p className="mt-6 text-center text-xs text-ink-soft/80">For shop staff only. Ask your admin if you need an account.</p>
-          </form>
-
-          {IS_DEMO && (
-            <DemoLogins
-              onPick={(email, password) => {
-                setFormError(null)
-                setValue('email', email, { shouldValidate: true })
-                setValue('password', password, { shouldValidate: true })
-              }}
-            />
-          )}
-
-          <ul className="mt-6 flex w-full max-w-md flex-wrap justify-center gap-2 text-[11px] text-ink-soft lg:[@media(max-height:700px)]:hidden">
-            {(
-              [
-                [ShieldCheck, 'Hallmarked gold'],
-                [Coins, 'Live metal rates'],
-                [Lock, 'Secure staff access'],
-              ] as const
-            ).map(([Icon, text]) => (
-              <li key={text} className="flex items-center gap-1.5 rounded-full border border-gold/30 bg-white/60 px-3 py-1.5">
-                <Icon className="h-3.5 w-3.5 text-gold" strokeWidth={1.8} aria-hidden="true" />
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
+                <motion.button
+                  whileTap={{ scale: 0.985 }}
+                  disabled={isSubmitting}
+                  className="primary flex w-full items-center justify-center gap-3"
+                  type="submit"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <LoaderCircle className="animate-spin" size={19} />
+                      Signing in…
+                    </>
+                  ) : (
+                    <>
+                      Sign In
+                      <ArrowRight size={20} />
+                    </>
+                  )}
+                </motion.button>
+                <Notice message={formError} />
+              </fieldset>
+            </form>
+            {IS_DEMO && (
+              <DemoLogins
+                onPick={(email, password) => {
+                  setFormError(null)
+                  setValue('email', email, { shouldValidate: true })
+                  setValue('password', password, { shouldValidate: true })
+                }}
+              />
+            )}
+            <p className="security flex items-center justify-center gap-2">
+              <ShieldCheck size={17} />
+              Secure access for authorised personnel
+            </p>
+          </>
+        )}
+      </motion.div>
+      <footer>
+        Need help?{' '}
+        {ADMIN_EMAIL ? <a href={'mailto:' + ADMIN_EMAIL}>Contact Administrator</a> : 'Contact your shop administrator.'}
+        <small>© {new Date().getFullYear()} AURÉLLE. All rights reserved.</small>
+      </footer>
+    </section>
   )
 }
 
-/** Velvet frame around the sheet: deep maroon with a soft gold glow and grain. Decorative only. */
-function OuterBackdrop() {
+export function LoginPage() {
+  const { session } = useAuth()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? '/'
+
+  if (session) return <Navigate to={from} replace />
+
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(110%_90%_at_20%_10%,#832729_0%,#5a1719_50%,#2b1112_100%)]" />
-      <div className="absolute -top-40 right-0 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(227,194,111,0.16)_0%,rgba(227,194,111,0)_70%)]" />
-      <svg className="absolute inset-0 h-full w-full opacity-[0.16] mix-blend-overlay">
-        <filter id="login-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-          <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 0.75  0 0 0 0.9 0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#login-grain)" />
-      </svg>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <main className="aurelle">
+        <Gallery />
+        <SignInPanel />
+      </main>
+    </MotionConfig>
   )
 }
