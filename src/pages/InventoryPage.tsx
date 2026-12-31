@@ -372,14 +372,14 @@ function ManageMenu({ label: accessibleLabel, items }: { label: string; items: M
             aria-label={accessibleLabel}
             onKeyDown={onMenuKeyDown}
             style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: MENU_WIDTH }}
-            className="fixed z-50 animate-scale-in rounded-xl border border-gold/25 bg-white p-1.5 text-left text-sm text-ink shadow-float"
+            className="fixed z-50 animate-scale-in rounded-xl border border-gold/25 bg-surface p-1.5 text-left text-sm text-ink shadow-float"
           >
             {items.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 role="menuitem"
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left outline-none hover:bg-gold-wash focus:bg-gold-wash focus:text-maroon"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left outline-none hover:bg-gold-wash focus:bg-gold-wash focus:text-brand"
                 onClick={() => {
                   setPos(null)
                   item.onSelect()

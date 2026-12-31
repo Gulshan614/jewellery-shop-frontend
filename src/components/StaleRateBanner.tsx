@@ -27,7 +27,7 @@ export function StaleRateBanner({ className = '' }: { className?: string }) {
         {dateOnly(oldest.effectiveFrom)}
         {days > 1 ? ` (${days} days old)` : ''}. Check the market rate before quoting.
       </p>
-      <Link to="/metal-rates" className="font-medium text-maroon underline-offset-4 hover:underline">
+      <Link to="/metal-rates" className="font-medium text-brand underline-offset-4 hover:underline">
         {isAdmin ? "Set today's rates" : 'View rates'}
       </Link>
     </div>

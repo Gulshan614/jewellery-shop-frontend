@@ -1,63 +1,61 @@
 @import 'tailwindcss';
+@import './themes.css';
 
 @theme {
-  --color-maroon: #832729;
-  --color-maroon-deep: #5a1719;
-  --color-maroon-soft: #9b3a3c;
-  --color-maroon-wash: #f9eeeb;
+  /* Royal Emerald & Silk Ivory. src/theme/appearance.ts sets these again from the saved look. */
+  --color-brand: #073a2b; /* brand as text and accents */
+  --color-brand-solid: #064536; /* brand as a filled background under white text */
+  --color-brand-deep: #00291e;
+  --color-brand-soft: #14604f;
+  --color-brand-wash: #e7efeb;
 
-  --color-onyx: #2b1112;
+  --color-surface: #fffcf8; /* cards, inputs, menus */
+  --color-paper: #f7f5ec;
+  --color-ivory: #f5f0e8;
+  --color-onyx: #101412;
 
-  --color-gold: #a87c22;
-  --color-gold-light: #e3c26f;
-  --color-gold-bright: #d4af37;
-  --color-gold-wash: #f8eed9;
+  --color-gold: #8a6a2c;
+  --color-gold-light: #e2c795;
+  --color-gold-bright: #e4c17b;
+  --color-gold-wash: #f5ecdc;
+  --color-rose: #c99688;
 
-  --color-paper: #fdf8f3;
+  --color-ink: #17201d;
+  --color-ink-soft: #5d6863;
+  --color-line: #e8e0d3;
 
-  --color-ink: #2a1a1f;
-  --color-ink-soft: #6f6064;
+  --color-ruby: #b3382c;
+  --color-ruby-wash: #f9e9e6;
+  --color-leaf: #23744a;
+  --color-leaf-wash: #e4f1ea;
+  --color-amber: #8c5f10;
+  --color-amber-wash: #f9efdb;
 
-  --color-line: #eee2d4;
-
-  --color-ruby: #c0392b;
-  --color-ruby-wash: #fbeae8;
-
-  --color-leaf: #2e7d4f;
-  --color-leaf-wash: #e7f3ec;
-
-  --color-amber: #9a6a12;
-  --color-amber-wash: #fbf1dd;
-
+  --font-logo: 'Cormorant Garamond', Georgia, serif;
   --font-brand: Cinzel, Georgia, serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Jost Variable', system-ui, sans-serif;
+  --font-display: 'Source Serif 4 Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
 
   --background-image-gold-sheen: linear-gradient(
-    135deg,
-    #f3dc94 0%,
-    #d4af37 45%,
-    #a87c22 100%
+    178deg,
+    var(--sheen-1, #f5dba8) 0%,
+    var(--sheen-2, #efcd93) 48%,
+    var(--sheen-3, #e0b56e) 100%
   );
-  --background-image-maroon-velvet: radial-gradient(
+  --background-image-brand-velvet: radial-gradient(
     130% 160% at 0% 0%,
-    #a1403f 0%,
-    #832729 40%,
-    #5a1719 100%
-  );
-  --background-image-onyx-velvet: linear-gradient(
-    180deg,
-    #832729 0%,
-    #5a1719 100%
+    var(--velvet-1, #1f5749) 0%,
+    var(--velvet-2, #064536) 40%,
+    var(--color-brand-deep) 100%
   );
 
   --shadow-card:
-    0 1px 2px rgba(90, 23, 25, 0.04), 0 8px 24px -12px rgba(90, 23, 25, 0.12);
+    0 1px 2px rgba(var(--shade-rgb),0.04), 0 8px 24px -12px rgba(var(--shade-rgb),0.12);
   --shadow-lift:
-    0 2px 4px rgba(90, 23, 25, 0.06), 0 18px 40px -16px rgba(90, 23, 25, 0.28);
+    0 2px 4px rgba(var(--shade-rgb),0.06), 0 18px 40px -16px rgba(var(--shade-rgb),0.28);
   --shadow-float:
-    0 4px 10px -2px rgba(90, 23, 25, 0.1),
-    0 26px 50px -18px rgba(90, 23, 25, 0.38);
+    0 4px 10px -2px rgba(var(--shade-rgb),0.1),
+    0 26px 50px -18px rgba(var(--shade-rgb),0.38);
 
   --ease-silk: cubic-bezier(0.22, 0.8, 0.24, 1);
 
@@ -146,7 +144,7 @@
 
 @utility input {
   /* Form controls */
-  @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_2px_rgba(90,23,25,0.04)] placeholder:text-ink-soft/60;
+  @apply w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_2px_rgba(var(--shade-rgb),0.04)] placeholder:text-ink-soft/60;
   &:focus {
     @apply border-gold-bright outline-hidden ring-[3px] ring-gold-bright/20;
   }
@@ -166,12 +164,12 @@
   /* Buttons */
   @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium;
   transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    color 160ms ease-out,
-    box-shadow 220ms ease-out,
-    filter 160ms ease-out,
-    transform 220ms cubic-bezier(0.22, 0.8, 0.24, 1);
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    filter 200ms ease-out,
+    transform 200ms cubic-bezier(0.22, 0.8, 0.24, 1);
   &:disabled {
     @apply cursor-not-allowed opacity-50;
   }
@@ -186,13 +184,14 @@
     transform: translateY(0) scale(0.98);
     transition-duration: 80ms;
   }
-  @apply bg-maroon text-white shadow-[0_6px_16px_-8px_rgba(131,39,41,0.7)];
+  @apply bg-brand-solid text-white shadow-[0_6px_16px_-8px_rgba(var(--shade-rgb),0.7)];
   &:hover:not(:disabled) {
-    @apply bg-maroon-soft shadow-[0_10px_22px_-10px_rgba(131,39,41,0.75)];
+    @apply bg-brand-soft shadow-[0_10px_22px_-10px_rgba(var(--shade-rgb),0.75)];
   }
 }
 
 @utility btn-gold {
+  color: var(--on-gold, #00291e);
   &:hover:not(:disabled) {
     transform: translateY(-1px);
   }
@@ -201,7 +200,7 @@
     transition-duration: 80ms;
   }
   /* The gold button is kept for the one main action on a screen. */
-  @apply relative isolate overflow-hidden bg-gold-sheen font-semibold text-maroon-deep shadow-[0_6px_18px_-8px_rgba(168,124,34,0.9)];
+  @apply relative isolate overflow-hidden bg-gold-sheen font-semibold shadow-[0_6px_16px_-8px_color-mix(in_srgb,var(--color-gold-deep,#b8863b)_80%,transparent),inset_0_1px_0_rgb(255_255_255/0.45)];
   /* A slow diagonal glint that sweeps across the gold on hover. */
   &::after {
     content: '';
@@ -224,7 +223,7 @@
     transition: transform 1100ms cubic-bezier(0.4, 0, 0.2, 1);
   }
   &:hover:not(:disabled) {
-    @apply brightness-105 shadow-[0_12px_26px_-10px_rgba(168,124,34,0.95)];
+    @apply brightness-105 shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--color-gold-deep,#b8863b)_90%,transparent),inset_0_1px_0_rgb(255_255_255/0.5)];
   }
 }
 
@@ -247,7 +246,7 @@
     transform: translateY(0) scale(0.98);
     transition-duration: 80ms;
   }
-  @apply border border-line bg-white text-ink;
+  @apply border border-line bg-surface text-ink;
   &:hover:not(:disabled) {
     @apply border-gold/50 bg-gold-wash/40;
   }
@@ -256,7 +255,7 @@
 @utility btn-ghost {
   @apply rounded-full px-2.5 py-1.5 text-ink-soft;
   &:hover:not(:disabled) {
-    @apply bg-gold-wash text-maroon;
+    @apply bg-gold-wash text-brand;
   }
 }
 
@@ -266,24 +265,24 @@
 
 @utility panel {
   /* Surfaces */
-  @apply rounded-2xl border border-line/80 bg-white shadow-card;
+  @apply rounded-2xl border border-line/80 bg-surface shadow-card;
   /* Only panels you can click lift on hover: links/buttons styled as panels, or .panel-link. */
-  &a {
+  &:is(a) {
     transition:
       transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
       box-shadow 260ms ease-out,
       border-color 200ms ease-out;
   }
-  & button {
+  &:is(button) {
     transition:
       transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
       box-shadow 260ms ease-out,
       border-color 200ms ease-out;
   }
-  &a:hover {
+  &:is(a):hover {
     @apply -translate-y-0.5 border-gold/40 shadow-lift;
   }
-  & button:hover {
+  &:is(button):hover {
     @apply -translate-y-0.5 border-gold/40 shadow-lift;
   }
 }
@@ -452,26 +451,14 @@
   }
 }
 
-@utility nav-pill {
-  /* Sidebar: one pill that glides to the active link. */
-  opacity: 0;
-  &[data-ready] {
-    transition:
-      transform 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      height 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      width 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      opacity 200ms ease-out;
-  }
-}
-
 @utility data-table {
   /* Tables */
-  @apply w-full border-collapse text-left text-sm;
+  @apply w-full border-collapse text-left text-[0.8rem] tracking-[-0.01em];
   & th {
-    @apply whitespace-nowrap border-b border-line bg-paper/70 px-4 py-3 text-xs font-medium tracking-wide text-ink-soft;
+    @apply whitespace-nowrap border-b border-line bg-paper/70 px-3 py-3 text-xs font-medium text-ink-soft;
   }
   & td {
-    @apply border-b border-line/60 px-4 py-3.5 align-middle;
+    @apply border-b border-line/60 px-3 py-3.5 align-middle;
   }
   & tbody tr:last-child td {
     @apply border-b-0;
@@ -496,10 +483,6 @@
   }
   body {
     min-height: 100vh;
-    /* A faint damask-like wash so the ivory does not read as flat. */
-    background-image: radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.07), transparent 40%),
-      radial-gradient(circle at 0% 100%, rgba(131,39,41, 0.05), transparent 45%);
-    background-attachment: fixed;
   }
   h1,
   h2,
@@ -514,6 +497,21 @@
   h2,
   h3 {
     font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Screen-reader labels in wide tables are absolutely positioned: without a positioned scroll box
+     they escape it and widen the whole page on phones. */
+  .overflow-x-auto {
+    position: relative;
+  }
+  /* Photos whose jewel sits high or low in the frame keep it in view when cropped wide. */
+  img[src$='/solitaire.webp'] {
+    object-position: 50% 8%;
+  }
+  img[src$='/navratna-ring.webp'] {
+    object-position: 50% 24%;
+  }
+  img[src$='/pendant.jpg'] {
+    object-position: 50% 92%;
   }
   :focus-visible {
     outline: 2px solid var(--color-gold-bright);
@@ -602,12 +600,6 @@
   }
 }
 
-/* Once the gliding pill is placed, the active link drops its own fill (it is the fallback). */
-.side-nav[data-pill] a[aria-current='page'] {
-  background-color: transparent;
-  box-shadow: none;
-}
-
 /* Shadow under a floating .tilt-pop element. */
 .tilt-shadow {
   opacity: 0.6;
@@ -643,25 +635,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-/* Dashboard hero portrait: a very slow push-in, like a showroom film. */
-@keyframes hero-portrait-zoom {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.09);
-  }
-}
-.hero-portrait {
-  transform-origin: 50% 20%;
-  animation: hero-portrait-zoom 26s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-portrait {
-    animation: none;
   }
 }
 

@@ -9,6 +9,12 @@ export const api = axios.create({
   withCredentials: false,
 })
 
+// Demo mode (npm run demo): answer every call from in-browser sample data instead of the network.
+// The condition is a build-time constant, so the normal build drops this and the demo chunk.
+if (import.meta.env.VITE_DEMO === 'true') {
+  api.defaults.adapter = async (config) => (await import('../demo/adapter')).demoAdapter(config)
+}
+
 let currentToken: string | null = null
 let onUnauthorized: (() => void) | null = null
 

@@ -80,7 +80,7 @@ export function InvoicePage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="space-y-6">
           <Section title="Bill">
             <div className="overflow-x-auto">
@@ -123,7 +123,7 @@ export function InvoicePage() {
               <Row k="Taxable amount" v={money(inv.taxableAmount)} />
               <Row k="Tax" v={money(inv.tax)} />
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-display text-maroon">Grand total</dt>
+                <dt className="font-display text-brand">Grand total</dt>
                 <dd className="font-semibold">{money(inv.grandTotal)}</dd>
               </div>
             </dl>
@@ -186,7 +186,7 @@ export function InvoicePage() {
               <Row k="Received" v={money(received)} />
               {pending > 0 && <Row k="Awaiting confirmation" v={money(pending)} />}
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-display text-maroon">Still due</dt>
+                <dt className="font-display text-brand">Still due</dt>
                 <dd className={`font-semibold ${due > 0 ? 'text-ruby' : 'text-leaf'}`}>{money(due)}</dd>
               </div>
             </dl>
@@ -257,7 +257,7 @@ function RecordPayment({ invoice, due }: { invoice: Invoice; due: number }) {
         record.mutate(undefined)
       }}
     >
-      <h3 className="text-base text-maroon">Take payment</h3>
+      <h3 className="text-base text-brand">Take payment</h3>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="pay-amount" className="label">

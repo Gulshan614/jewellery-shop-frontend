@@ -84,7 +84,7 @@ export function MetalRatesPage() {
 
       <RateBoard />
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6 grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Section title="Rate history">
           <div className="border-b border-line p-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -145,7 +145,7 @@ export function MetalRatesPage() {
               <div className="mt-2 flex justify-end">
                 <button
                   type="button"
-                  className="text-sm font-medium text-maroon underline-offset-2 hover:underline"
+                  className="text-sm font-medium text-brand underline-offset-2 hover:underline"
                   onClick={() => setFilter({ metalType: '', purity: '', from: '', to: '' })}
                 >
                   Clear filters
@@ -396,7 +396,7 @@ function MetalValueCalculator() {
             <p className="text-sm text-ink-soft">
               {result.netWeight} g × {money(result.ratePerGram)}
             </p>
-            <p className="font-display text-2xl text-maroon">{money(result.metalValue)}</p>
+            <p className="font-display text-2xl text-brand">{money(result.metalValue)}</p>
           </div>
         )}
       </form>

@@ -6,10 +6,11 @@ import { parseError } from '../api/errors'
 import { ordersApi } from '../api/sales'
 import { StaleRateBanner } from '../components/StaleRateBanner'
 import { PageHeader, Section, Spinner } from '../components/ui'
-import type { MetalRate, Product } from '../types/api'
+import type { MetalRate } from '../types/api'
 import { label, type Purity } from '../types/enums'
 import { makingChargeText, money, weight } from '../utils/format'
 import { purityText } from '../utils/bullion'
+import { estimate } from '../utils/pricing'
 import { useAction, useActiveProducts, useCustomers } from '../utils/hooks'
 
 interface Line {
@@ -19,20 +20,6 @@ interface Line {
 }
 
 let nextKey = 1
-
-/** Rough price before tax, using today's rate. The server sets the real price when the order is created. */
-function estimate(p: Product, qty: number, rates: Map<Purity, MetalRate>): number | null {
-  const rate = rates.get(p.purity)
-  if (!rate || !(qty > 0)) return null
-  const metal = p.netWeight * rate.ratePerGram
-  const making =
-    p.makingChargeType === 'PER_GRAM'
-      ? p.netWeight * p.makingChargeValue
-      : p.makingChargeType === 'PERCENTAGE'
-        ? (metal * p.makingChargeValue) / 100
-        : p.makingChargeValue
-  return (metal + making) * qty
-}
 
 export function NewOrderPage() {
   const navigate = useNavigate()
@@ -164,11 +151,11 @@ export function NewOrderPage() {
                     autoFocus
                   />
                   {customerQuery && (
-                    <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border border-line bg-white shadow-lg">
+                    <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border border-line bg-surface shadow-lg">
                       {matches.length === 0 ? (
                         <li className="px-3 py-2 text-sm text-ink-soft">
                           No active customer found.{' '}
-                          <Link to="/customers" className="text-maroon underline">
+                          <Link to="/customers" className="text-brand underline">
                             Add a customer
                           </Link>
                         </li>
@@ -281,7 +268,7 @@ export function NewOrderPage() {
           </Section>
         </div>
 
-        <div className="xl:sticky xl:top-6 xl:self-start">
+        <div className="xl:sticky xl:top-33 xl:self-start">
           <Section title="Summary">
             <div className="space-y-4 p-4">
               <div>

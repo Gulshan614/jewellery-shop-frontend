@@ -38,7 +38,7 @@ import {
 import { makingChargeText, moneyWhole, weight } from '../utils/format'
 import { purityText } from '../utils/bullion'
 import { applyServerErrors } from '../utils/forms'
-import { photoForCategory } from '../utils/photos'
+import { photoFor } from '../utils/photos'
 import { useAction, useActiveProducts } from '../utils/hooks'
 
 const purityFor = (metal: MetalType | '' | undefined) =>
@@ -49,7 +49,7 @@ export function ProductsPage() {
   const [params] = useSearchParams()
   const [view, setView] = useState<'grid' | 'table'>('grid')
   const [search, setSearch] = useState<ProductSearch>({
-    keyword: '',
+    keyword: params.get('keyword') ?? '',
     category: params.get('category') ?? '',
     metalType: '',
     purity: '',
@@ -59,7 +59,7 @@ export function ProductsPage() {
     sortBy: 'name',
     direction: 'ASC',
   })
-  const [editing, setEditing] = useState<Product | 'new' | null>(null)
+  const [editing, setEditing] = useState<Product | 'new' | null>(isAdmin && params.has('new') ? 'new' : null)
   const [toggling, setToggling] = useState<Product | null>(null)
 
   const products = useQuery({
@@ -119,7 +119,7 @@ export function ProductsPage() {
         description="Every design the shop sells. Prices are worked out from weight, purity and making charge when an order is placed."
         actions={
           <>
-            <div className="flex rounded-full border border-line bg-white p-1" role="group" aria-label="View">
+            <div className="flex rounded-full border border-line bg-surface p-1" role="group" aria-label="View">
               {(
                 [
                   ['grid', LayoutGrid, 'Cards'],
@@ -131,7 +131,7 @@ export function ProductsPage() {
                   onClick={() => setView(v)}
                   aria-pressed={view === v}
                   className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
-                    view === v ? 'bg-maroon text-white' : 'text-ink-soft hover:text-maroon'
+                    view === v ? 'bg-brand-solid text-white' : 'text-ink-soft hover:text-brand'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" /> {text}
@@ -168,7 +168,7 @@ export function ProductsPage() {
                   onClick={() => set({ metalType: m, purity: '' })}
                   aria-pressed={search.metalType === m}
                   className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                    search.metalType === m ? 'bg-white font-medium text-maroon shadow-card' : 'text-ink-soft hover:text-maroon'
+                    search.metalType === m ? 'bg-surface font-medium text-brand shadow-card' : 'text-ink-soft hover:text-brand'
                   }`}
                 >
                   {m ? label(m) : 'All metals'}
@@ -205,7 +205,7 @@ export function ProductsPage() {
               onClick={() => set({ category: '' })}
               aria-pressed={!search.category}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                !search.category ? 'border-maroon bg-maroon text-white' : 'border-line bg-white text-ink hover:border-gold/60'
+                !search.category ? 'border-brand bg-brand-solid text-white' : 'border-line bg-surface text-ink hover:border-gold/60'
               }`}
             >
               All designs
@@ -216,7 +216,7 @@ export function ProductsPage() {
                 onClick={() => set({ category: search.category === name ? '' : name })}
                 aria-pressed={search.category === name}
                 className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm transition-colors ${
-                  search.category === name ? 'border-maroon bg-maroon text-white' : 'border-line bg-white text-ink hover:border-gold/60'
+                  search.category === name ? 'border-brand bg-brand-solid text-white' : 'border-line bg-surface text-ink hover:border-gold/60'
                 }`}
               >
                 <JewelBadge category={name} size="xs" />
@@ -239,7 +239,7 @@ export function ProductsPage() {
             </p>
             <div className="flex items-center gap-4">
               {filtersActive && (
-                <button onClick={clearFilters} className="inline-flex items-center gap-1 text-maroon underline-offset-4 hover:underline">
+                <button onClick={clearFilters} className="inline-flex items-center gap-1 text-brand underline-offset-4 hover:underline">
                   <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear filters
                 </button>
               )}
@@ -344,7 +344,7 @@ export function ProductsPage() {
         ) : (
           <EmptyState title="No products found">
             {filtersActive ? (
-              <button onClick={clearFilters} className="text-maroon underline-offset-4 hover:underline">
+              <button onClick={clearFilters} className="text-brand underline-offset-4 hover:underline">
                 Clear the filters
               </button>
             ) : isAdmin ? (
@@ -403,7 +403,7 @@ function StockBadge({ stock, overlay = false }: { stock: Inventory | null | unde
   if (stock === undefined) return <span className="text-xs text-ink-soft">…</span>
   const base = overlay ? 'shadow-sm backdrop-blur-sm' : ''
   if (stock === null)
-    return <span className={`rounded-full bg-white/85 px-2.5 py-0.5 text-xs text-ink-soft ring-1 ring-line ${base}`}>Stock not set up</span>
+    return <span className={`rounded-full bg-surface/85 px-2.5 py-0.5 text-xs text-ink-soft ring-1 ring-line ${base}`}>Stock not set up</span>
   if (stock.availableQuantity === 0)
     return <span className={`rounded-full bg-ruby px-2.5 py-0.5 text-xs font-medium text-white ${base}`}>Out of stock</span>
   if (stock.lowStock)
@@ -435,18 +435,18 @@ function ProductCard({
   onToggle: () => void
 }) {
   const price = estimate(p, rate)
-  const photo = photoForCategory(p.category)
+  const photo = photoFor(p)
   return (
     <li className="flex">
       {/* Off-sale pieces stay flat: no tilt, no sheen. */}
       <Tilt
         disabled={!p.active}
-        className={`group/card flex w-full flex-col rounded-2xl border border-line bg-white shadow-card hover:shadow-float ${
+        className={`group/card flex w-full flex-col rounded-2xl border border-line bg-surface shadow-card hover:shadow-float ${
           p.active ? '' : 'opacity-70'
         }`}
       >
         <div
-          className={`tilt-3d relative flex items-center justify-center rounded-t-[15px] bg-linear-to-br from-gold-wash via-paper to-maroon-wash h-52`}
+          className={`tilt-3d relative flex items-center justify-center rounded-t-[15px] bg-linear-to-br from-gold-wash via-paper to-brand-wash h-52`}
         >
           {photo ? (
             <>
@@ -459,7 +459,7 @@ function ProductCard({
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
                 />
-                <div className="absolute inset-0 bg-linear-to-t from-maroon-deep/45 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-brand-deep/45 via-transparent to-transparent" />
               </div>
               <span className="tilt-pop absolute right-3 bottom-3" style={{ '--pop': '40px' } as CSSProperties}>
                 <JewelBadge category={p.category} size="sm" />
@@ -469,7 +469,7 @@ function ProductCard({
             <>
               {/* Soft shadow under the jewel; it spreads and fades as the jewel lifts. */}
               <span
-                className="tilt-shadow absolute inset-x-0 bottom-5 mx-auto h-3 w-20 rounded-[50%] bg-maroon-deep/30 blur-md"
+                className="tilt-shadow absolute inset-x-0 bottom-5 mx-auto h-3 w-20 rounded-[50%] bg-brand-deep/30 blur-md"
                 aria-hidden="true"
               />
               <span className="tilt-pop relative" style={{ '--pop': '44px' } as CSSProperties}>
@@ -478,7 +478,7 @@ function ProductCard({
             </>
           )}
           <span
-            className="tilt-pop absolute top-3 left-3 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-maroon ring-1 ring-gold/25"
+            className="tilt-pop absolute top-3 left-3 rounded-full bg-surface/85 px-2.5 py-0.5 text-xs font-medium text-brand ring-1 ring-gold/25"
             style={{ '--pop': '18px' } as CSSProperties}
           >
             {purityText(p.purity)}
@@ -504,7 +504,7 @@ function ProductCard({
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
             <div>
               <p className="text-xs text-ink-soft">{price !== null ? 'About, before tax' : 'Price'}</p>
-              <p className="font-display text-2xl font-semibold text-maroon">
+              <p className="font-display text-2xl font-semibold text-brand">
                 {price !== null ? moneyWhole(price) : <span className="text-base italic text-ink-soft">rate not set</span>}
               </p>
             </div>

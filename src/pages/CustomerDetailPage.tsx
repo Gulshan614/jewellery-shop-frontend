@@ -17,6 +17,7 @@ import {
   StatusBadge,
 } from '../components/ui'
 import { dateOnly, dateTime, money } from '../utils/format'
+import { CustomerPerks } from '../components/CustomerPerks'
 import { useAction } from '../utils/hooks'
 import { CustomerForm } from './CustomersPage'
 
@@ -74,7 +75,8 @@ export function CustomerDetailPage() {
           </>
         }
       />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="space-y-6">
         <Section title="Contact">
           <Facts
             items={[
@@ -85,7 +87,9 @@ export function CustomerDetailPage() {
             ]}
           />
         </Section>
-        <Section title="Orders">
+        <CustomerPerks customerId={id} />
+        </div>
+        <Section title="Orders" className="self-start">
           {orders.isLoading ? (
             <Spinner />
           ) : orders.error ? (
