@@ -204,7 +204,7 @@ function Rates({ line = false, hidden }: { line?: boolean; hidden: boolean }) {
           )}
         </span>
       )}
-      <NavLink to="/metal-rates" className={`scrollbar-none flex min-w-0 items-center gap-3 overflow-x-auto text-[0.86rem] lg:gap-4 lg:text-[0.92rem] ${line ? 'flex-1 mask-[linear-gradient(90deg,#000_calc(100%-1.25rem),transparent)]' : 'min-[1340px]:gap-6'}`} aria-label="Metal rates per gram">
+      <NavLink to="/metal-rates" className={`scrollbar-none flex min-w-0 items-center gap-3 overflow-x-auto text-[0.86rem] lg:text-[0.92rem] ${line ? 'flex-1 mask-[linear-gradient(90deg,#000_calc(100%-0.75rem),transparent)] lg:gap-[0.9rem]' : 'lg:gap-4 min-[1340px]:gap-6'}`} aria-label="Metal rates per gram">
         {set.length === 0 && <span className="text-ink-soft">Today's metal rates are not set yet</span>}
         {set.map(({ p, text, r }, i) => (
           <Fragment key={p}>
