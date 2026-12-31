@@ -268,7 +268,7 @@ export function NewOrderPage() {
           </Section>
         </div>
 
-        <div className="xl:sticky xl:top-33 xl:self-start">
+        <div className="xl:sticky xl:top-22 xl:self-start">
           <Section title="Summary">
             <div className="space-y-4 p-4">
               <div>

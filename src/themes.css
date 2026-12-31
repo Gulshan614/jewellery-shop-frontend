@@ -132,15 +132,71 @@
 }
 
 /* ---------- Header ---------- */
+/*
+ * Two rows at the top of a page. Once it scrolls they fold into one line: the greeting leaves and the
+ * rates take its place. The header keeps its full height in the page, so nothing jumps; only its silk
+ * (or its own colour) folds up, and clicks pass through what is left empty.
+ */
 .aur-head {
+  --rates: 2.625rem; /* height of the second row */
+  --pad: 0.55rem; /* space above and below the one line */
+  --fold: calc(var(--rates) - var(--pad));
   --color-ink: var(--head-ink);
   --color-ink-soft: var(--head-soft);
   --color-brand: var(--head-title);
-  top: 0;
+  top: calc(var(--pad) - 0.875rem);
   color: var(--head-ink);
+}
+.aur-head[data-scrolled] {
+  pointer-events: none;
+}
+.aur-head[data-scrolled] .aur-line {
+  pointer-events: auto;
+}
+.aur-hello,
+.aur-rates,
+.aur-rates-line {
   transition:
-    background-color 250ms ease,
-    box-shadow 250ms ease;
+    opacity 240ms ease,
+    transform 340ms var(--ease-silk);
+}
+.aur-rates-line,
+.aur-head[data-scrolled] :is(.aur-hello, .aur-rates) {
+  opacity: 0;
+}
+.aur-rates-line {
+  transform: translateY(1.1rem);
+}
+.aur-head[data-scrolled] .aur-hello {
+  transform: translateY(-0.7rem);
+}
+.aur-head[data-scrolled] .aur-rates {
+  transform: translateY(-1.1rem);
+}
+.aur-head[data-scrolled] .aur-rates-line {
+  opacity: 1;
+  transform: none;
+}
+.aur-search {
+  overflow: hidden;
+  transition:
+    width 340ms var(--ease-silk),
+    padding 340ms var(--ease-silk),
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+.aur-search span {
+  transition: opacity 200ms ease;
+}
+/* Below 1536 px the rates need the room, so search is just its icon. */
+@media (max-width: 1535px) {
+  .aur-head[data-scrolled] .aur-search {
+    width: 2.5rem;
+    padding-inline: 0.72rem;
+  }
+  .aur-head[data-scrolled] .aur-search span {
+    opacity: 0;
+  }
 }
 /* Blended header: a strip of the page's own silk, taken from exactly the same place, so nothing changes
    colour when content slides beneath it. Once it does, a gold hem and a soft shadow mark the edge. */
@@ -149,6 +205,10 @@
   z-index: -1;
   inset: 0;
   clip-path: inset(0);
+  transition: clip-path 340ms var(--ease-silk);
+}
+.aur-head[data-scrolled] .aur-cloth {
+  clip-path: inset(0 0 var(--fold) 0);
 }
 .aur-cloth::after {
   content: '';
@@ -169,21 +229,48 @@
 .aur-cloth::after,
 .aur-head:not([data-solid])::after {
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition:
+    opacity 300ms ease,
+    top 340ms var(--ease-silk),
+    bottom 340ms var(--ease-silk);
 }
-.aur-head[data-scrolled] .aur-cloth::after,
+.aur-head[data-scrolled] .aur-cloth::after {
+  bottom: var(--fold);
+  opacity: 1;
+}
 .aur-head[data-scrolled]:not([data-solid])::after {
+  top: calc(100% - var(--fold));
   opacity: 1;
 }
 /* A header with its own colour floats as a bar beside the sidebar. */
 .aur-head[data-solid] {
-  top: 0.875rem;
+  top: calc(0.125rem + var(--pad));
   margin: 0.875rem 1rem 0.75rem;
+}
+.aur-head[data-solid]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   border-radius: 22px;
   background: var(--head-bg);
   box-shadow:
     0 2px 6px rgba(var(--shade-rgb), 0.18),
     0 14px 30px -12px rgba(var(--shade-rgb), 0.45);
+  transition: inset 340ms var(--ease-silk);
+}
+.aur-head[data-solid][data-scrolled]::before {
+  inset: calc(0.75rem - var(--pad)) 0 var(--fold);
+}
+/* This bar is a little narrower, so its rates sit closer together. */
+.aur-head[data-solid] .aur-rates-line a {
+  gap: 0.7rem;
+}
+@media (min-width: 1024px) {
+  .aur-head {
+    --rates: 2.75rem;
+    --pad: 0.25rem;
+  }
 }
 .aur-tick {
   width: 1px;
@@ -324,7 +411,7 @@
 }
 @media (max-width: 1023px) {
   .aur-head[data-solid] {
-    top: 0.5rem;
+    top: calc(var(--pad) - 0.25rem);
     margin: 0.5rem 0.5rem 0.75rem;
   }
 }
